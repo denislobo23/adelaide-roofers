@@ -45,7 +45,8 @@ Still open:
 6. **Shape step.** If there's a clear suggestion, the matching card shows a small "Looks like this from satellite" label. Nothing is pre-selected.
 7. **Falling back.** If there's no data, an error, a timeout, a limit hit, or the switch is off, no card appears. The step looks exactly as it does today, with no error message.
 8. **What's stored.**
-   - **The lead:** only `roofSizeM2`, whatever the customer chose. No Solar data, pitch, sections or coordinates go into the lead, PDF, emails or logs.
+   - **The lead:** `roofSizeM2`, whatever the customer chose. No coordinates, sections or raw Solar data go into the lead, PDF, emails or logs.
+   - **Pitch (added 1 December 2026, information only):** the card says "about X m² with a pitch of about Y°", plus "These are estimates…" and the imagery date. The pitch goes into the answers as `satelliteRoofPitchDeg`, which ends up only inside the lead's `message` text (no schema change). No price, PDF, SMS or email uses it; a unit test checks prices and the breakdown are identical with and without it.
    - **Flag (decided: yes):** `roofSizeFromSatellite: true`, set only if the customer tapped "Use 210 m²" and didn't move the slider afterwards; false if they set the size themselves; empty for jobs with no size step. It contains no Google data and would show how often the suggestion gets accepted.
 
 ## Limits
@@ -53,7 +54,7 @@ Still open:
 - **Daily cap** (`SOLAR_DAILY_LIMIT`, default 50 calls per day): counted in a Supabase table, one row per day in Adelaide time, so it holds across all of Vercel's server copies. If the count can't be checked, no Solar call is made.
 - **Billing backstop:** Google Cloud only offers per-minute Solar quotas (not a daily one), so `SOLAR_DAILY_LIMIT` is the real cap. The owner sets a $10 billing budget alert in Google Cloud as a warning.
 - **Per visitor:** at most 3 calls per 10 minutes, and only from our own pages.
-- **No caching** across customers. The figure lives only in that customer's browser tab.
+- **Cache (added 1 December 2026):** `lib/solarCache.js` keeps the figures the route returns (or "no suggestion") in memory for 24 hours, keyed on coordinates rounded to 4 decimals, up to 500 entries. A repeat lookup of the same address costs nothing and doesn't use the daily cap. Timeouts, quota and network errors are not cached. It's per server copy and is lost on every deploy or cold start. Google's Service Specific Terms (21.2) allow caching Building Insights for up to 30 consecutive days.
 - **Cost:** 50 calls a day is about 1,500 a month, within Google's free monthly allowance. Check the current pricing page before turning it on.
 
 ## Files
@@ -64,7 +65,7 @@ Still open:
 - `lib/roofFromSolar.js`: rules for size, distance and shape, with no network calls, so they can be tested.
 - `lib/solarBudget.js`: the daily cap via Supabase.
 - `supabase/solar_usage.sql`: the table and counting function, to run once in Supabase's SQL editor. It keeps 90 days of counts.
-- `app/api/roof-estimate/route.js`: `GET ?lat=&lon=`. It checks the switch, the visitor limit and the daily cap, then calls Solar. It returns `{ areaM2, shape }`, or `{}` for "no suggestion".
+- `app/api/roof-estimate/route.js`: `GET ?lat=&lon=`. It checks the switch, the visitor limit and the daily cap, then calls Solar. It returns `{ areaM2, shape, groundAreaM2, segments, pitchDeg, imageryDate, imageryQuality }`, or `{}` for "no suggestion".
 
 **Changed**
 

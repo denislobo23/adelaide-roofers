@@ -13,7 +13,8 @@ import { buildEstimateBreakdown, allocate } from "../lib/estimateBreakdown.js";
 import { formatNominatimAddress, suburbFromAddress, looksLikeAddress, tidyAddress, withTypedNumber } from "../lib/formatAddress.js";
 import { parseResults } from "../lib/nominatim.js";
 import { rankSuggestions } from "../lib/rankSuggestions.js";
-import { roofFromInsights, shapeFromSegments, distanceM } from "../lib/roofFromSolar.js";
+import { roofFromInsights, shapeFromSegments, distanceM, roofDetails } from "../lib/roofFromSolar.js";
+import { makeSolarCache } from "../lib/solarCache.js";
 import { takeSolarCall, dailyLimit } from "../lib/solarBudget.js";
 import { solarEnabled } from "../lib/solar.js";
 import { satelliteEmbedSrc, areaMapEmbedSrc } from "../lib/satelliteEmbed.js";
@@ -537,4 +538,51 @@ test("phone: tracking number shown and linked the same way everywhere", async ()
   assert.equal(PHONE_DISPLAY, "08 7110 5092");
   assert.equal(PHONE_HREF, "tel:+61871105092");
   assert.equal("tel:+61" + PHONE_DISPLAY.replace(/\s/g, "").slice(1), PHONE_HREF);
+});
+
+test("solar details: area-weighted pitch, ground area, segments, imagery date and quality", () => {
+  const seg = (pitch, area) => ({ pitchDegrees: pitch, azimuthDegrees: 0, stats: { areaMeters2: area } });
+  const d = roofDetails({
+    imageryQuality: "MEDIUM",
+    imageryDate: { year: 2023, month: 3, day: 9 },
+    solarPotential: {
+      wholeRoofStats: { areaMeters2: 230.4, groundAreaMeters2: 205.6 },
+      roofSegmentStats: [seg(20, 100), seg(30, 100), seg(10, 50), seg(25, 0), { pitchDegrees: "x" }],
+    },
+  });
+  // (20×100 + 30×100 + 10×50) / 250 = 22
+  assert.deepEqual(d, { groundAreaM2: 206, segments: 3, pitchDeg: 22, imageryDate: "2023-03-09", imageryQuality: "MEDIUM" });
+  assert.equal(roofDetails({ imageryDate: { year: 2022, month: 11 } }).imageryDate, "2022-11");
+  assert.deepEqual(roofDetails({}), { groundAreaM2: null, segments: null, pitchDeg: null, imageryDate: null, imageryQuality: null });
+  assert.deepEqual(roofDetails(null), { groundAreaM2: null, segments: null, pitchDeg: null, imageryDate: null, imageryQuality: null });
+});
+
+test("solar cache: 4-decimal keys, 24 h expiry, size cap", () => {
+  let t = 0;
+  const c = makeSolarCache({ ttlMs: 1000, max: 2, now: () => t });
+  c.set(-34.928512, 138.600744, { areaM2: 200 });
+  assert.deepEqual(c.get(-34.92849, 138.60071), { areaM2: 200 }); // same 4-decimal cell
+  assert.equal(c.get(-34.9286, 138.6007), undefined); // next cell
+  c.set(-35, 138, {}); // "no suggestion" is cached too
+  assert.deepEqual(c.get(-35, 138), {});
+  t = 1001;
+  assert.equal(c.get(-34.928512, 138.600744), undefined);
+  c.set(1, 1, { a: 1 }); c.set(2, 2, { a: 2 }); c.set(3, 3, { a: 3 });
+  assert.equal(c.size, 2);
+  assert.equal(c.get(1, 1), undefined);
+});
+
+test("pitch is information only: satelliteRoofPitchDeg never changes a price or the breakdown", () => {
+  const cases = [
+    { jobType: "restoration", roofSizeM2: 200, storeys: "single", material: "concreteTile", complexity: "hip" },
+    { jobType: "replacement", roofSizeM2: 220, storeys: "double", currentMaterial: "concreteTile", desiredMaterial: "colorbond", complexity: "gable" },
+    { jobType: "painting", roofSizeM2: 150, storeys: "single", material: "colorbond", complexity: "flat" },
+  ];
+  for (const a of cases) {
+    for (const pitch of [5, 22, 45]) {
+      assert.deepEqual(estimateCost({ ...a, satelliteRoofPitchDeg: pitch }), estimateCost(a));
+      const with_ = buildEstimateBreakdown({ answers: { ...a, satelliteRoofPitchDeg: pitch }, estimate: estimateCost(a) });
+      assert.deepEqual(with_, buildEstimateBreakdown({ answers: a, estimate: estimateCost(a) }));
+    }
+  }
 });

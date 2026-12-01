@@ -735,7 +735,7 @@ async function solarCheck(c, variant, typed) {
     let body;
     if (url.includes("/api/roof-estimate")) {
       roofRequests++;
-      body = variant === "none" ? {} : { areaM2: 210, shape: "hip" };
+      body = variant === "none" ? {} : { areaM2: 210, shape: "hip", groundAreaM2: 195, segments: 4, pitchDeg: 22, imageryDate: "2018-11-17", imageryQuality: "MEDIUM" };
     } else {
       body = { suggestions: [{ ...SOLAR_PICK, exact: variant !== "street" }] };
     }
@@ -791,6 +791,10 @@ async function solarCheck(c, variant, typed) {
       if (!shown) throw new Error("suggestion card not shown");
       if (!(await evaluate(c, `!!${button("/^Use 210 m²$/")}`))) problems.push(`no "Use 210 m²" button`);
       if (!(await evaluate(c, `/Source: Includes solar data from Google/.test(document.body.innerText)`))) problems.push("no Google attribution");
+      if (!live) {
+        if (!(await evaluate(c, `/about 210 m² with a pitch of about 22°/.test(document.body.innerText)`))) problems.push("no pitch in the suggestion line");
+        if (!(await evaluate(c, `/These are estimates/.test(document.body.innerText) && /Imagery from November 2018/.test(document.body.innerText)`))) problems.push("no estimate wording or imagery date");
+      }
       if (variant === "use") {
         await click(/^Use 210 m²$/);
       } else {
@@ -821,7 +825,8 @@ async function solarCheck(c, variant, typed) {
       if (answers.roofSizeM2 !== want.size || answers.roofSizeFromSatellite !== want.flag) {
         problems.push(`answers: ${answers.roofSizeM2} m², flag ${answers.roofSizeFromSatellite} (expected ${want.size}, ${want.flag})`);
       }
-      info = `answers ${answers.roofSizeM2} m², roofSizeFromSatellite ${answers.roofSizeFromSatellite}`;
+      if (!live && answers.satelliteRoofPitchDeg !== 22) problems.push(`answers.satelliteRoofPitchDeg ${answers.satelliteRoofPitchDeg} (expected 22, info only)`);
+      info = `answers ${answers.roofSizeM2} m², roofSizeFromSatellite ${answers.roofSizeFromSatellite}, pitch ${answers.satelliteRoofPitchDeg}° (info only)`;
     } else if (variant === "none") {
       if (shown) problems.push("card shown with no suggestion");
       info = "size step unchanged";

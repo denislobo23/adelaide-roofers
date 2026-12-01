@@ -286,6 +286,13 @@ function useIsDesktop() {
   return isDesktop;
 }
 
+// "2023-03-14" or "2023-03" → "March 2023".
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+function formatImageryDate(iso) {
+  const [y, m] = iso.split("-").map(Number);
+  return MONTHS[m - 1] ? `${MONTHS[m - 1]} ${y}` : String(y);
+}
+
 export default function RoofCalculator() {
   const router = useRouter();
   const isDesktop = useIsDesktop();
@@ -387,7 +394,7 @@ export default function RoofCalculator() {
   const pick = addressBox.pick;
   const solarKey = pick?.exact && pick.lat != null && pick.lon != null ? `${pick.lat},${pick.lon}` : null;
   const wantsSize = SIZE_JOB_TYPES.includes(form.jobType);
-  const [roofSuggestion, setRoofSuggestion] = useState(null); // { key, areaM2, shape }
+  const [roofSuggestion, setRoofSuggestion] = useState(null); // { key, areaM2, shape, pitchDeg, imageryDate }
   const solarAsked = useRef(null);
   useEffect(() => {
     if (!solarKey || !wantsSize || solarAsked.current === solarKey) return;
@@ -396,7 +403,15 @@ export default function RoofCalculator() {
     fetch(`/api/roof-estimate?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`)
       .then((res) => (res.ok ? res.json() : {}))
       .then((d) => {
-        if (d?.areaM2) setRoofSuggestion({ key: solarKey, areaM2: d.areaM2, shape: d.shape || null });
+        if (d?.areaM2)
+          setRoofSuggestion({
+            key: solarKey,
+            areaM2: d.areaM2,
+            shape: d.shape || null,
+            // Information only: never used in any price.
+            pitchDeg: Number.isFinite(d.pitchDeg) ? d.pitchDeg : null,
+            imageryDate: typeof d.imageryDate === "string" ? d.imageryDate : null,
+          });
       })
       .catch(() => {});
   }, [solarKey, wantsSize]);
@@ -435,7 +450,14 @@ export default function RoofCalculator() {
     completeStep();
     sessionStorage.setItem(
       "roofEstimateAnswers",
-      JSON.stringify(normaliseAnswers({ ...form, address: tidyAddress(form.address) }))
+      JSON.stringify(
+        normaliseAnswers({
+          ...form,
+          address: tidyAddress(form.address),
+          // Information only (saved inside the lead's message text); no price uses it.
+          ...(suggestion?.pitchDeg != null ? { satelliteRoofPitchDeg: suggestion.pitchDeg } : {}),
+        })
+      )
     );
     router.push("/get-my-estimate");
   };
@@ -565,6 +587,16 @@ export default function RoofCalculator() {
                     <p className="text-sm text-ink">
                       Satellite data suggests your roof is about{" "}
                       <strong className="font-extrabold">{suggestion.areaM2} m²</strong>
+                      {suggestion.pitchDeg != null && (
+                        <>
+                          {" "}with a pitch of about <strong className="font-extrabold">{suggestion.pitchDeg}°</strong>
+                        </>
+                      )}
+                      .
+                    </p>
+                    <p className="mt-1 text-xs text-ink/60">
+                      These are estimates. Please adjust the size if it looks wrong.
+                      {suggestion.imageryDate && <> Imagery from {formatImageryDate(suggestion.imageryDate)}.</>}
                     </p>
                     <button
                       type="button"
