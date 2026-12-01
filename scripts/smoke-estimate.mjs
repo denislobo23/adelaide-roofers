@@ -377,6 +377,21 @@ async function calculatorCheck(c) {
 // ── Address lookup (OpenStreetMap Nominatim, via our server) ─────────────
 // A public building that OpenStreetMap has mapped (Marion Cultural Centre).
 const ADDRESS_TYPED = "287 Diagonal Road Oaklands Park";
+// The address box asks Nominatim straight from the browser and falls back
+// to /api/address/suggest. Mocked checks fail the direct call, so the
+// mocked route answers (and the fallback is exercised).
+const NOMINATIM_PATTERN = { urlPattern: "*nominatim.openstreetmap.org/*" };
+async function failDirect(c, m) {
+  if (!m.params.request.url.includes("nominatim.openstreetmap.org")) return false;
+  await c.send("Fetch.fulfillRequest", {
+    requestId: m.params.requestId,
+    responseCode: 503,
+    responseHeaders: [{ name: "Content-Type", value: "application/json" }],
+    body: Buffer.from("[]").toString("base64"),
+  });
+  return true;
+}
+
 const MOCK_SUGGEST = {
   suggestions: [
     { id: "1", address: "287 Diagonal Road, Oaklands Park SA 5046", suburb: "Oaklands Park", lat: -35.0136, lon: 138.5434 },
@@ -437,6 +452,7 @@ async function addressUiCheck(c, path, mode, mock) {
   const intercept = mode !== "pick" || mock;
   const offFetch = c.on(async (m) => {
     if (m.method !== "Fetch.requestPaused") return;
+    if (await failDirect(c, m)) return;
     const body = mode === "down" ? { error: "smoke_forced_failure" } : mode === "typed" ? MOCK_OTHER_SUBURB : MOCK_SUGGEST;
     await c.send("Fetch.fulfillRequest", {
       requestId: m.params.requestId,
@@ -445,7 +461,7 @@ async function addressUiCheck(c, path, mode, mock) {
       body: Buffer.from(JSON.stringify(body)).toString("base64"),
     });
   });
-  if (intercept) await c.send("Fetch.enable", { patterns: [{ urlPattern: "*/api/address/*" }] });
+  if (intercept) await c.send("Fetch.enable", { patterns: [{ urlPattern: "*/api/address/*" }, NOMINATIM_PATTERN] });
   const problems = [];
   const until = async (expr, ms = 8000) => {
     for (let t = 0; t < ms; t += 250) {
@@ -592,6 +608,7 @@ async function gaFunnelCheck(c) {
   const { errors, off } = trackErrors(c);
   const offFetch = c.on(async (m) => {
     if (m.method !== "Fetch.requestPaused") return;
+    if (await failDirect(c, m)) return;
     const url = m.params.request.url;
     let body = "", type = "application/javascript", code = 200;
     if (url.includes("/api/address/")) {
@@ -608,7 +625,7 @@ async function gaFunnelCheck(c) {
     });
   });
   await c.send("Fetch.enable", {
-    patterns: [{ urlPattern: "*googletagmanager.com/*" }, { urlPattern: "*google-analytics.com/*" }, { urlPattern: "*/api/address/*" }],
+    patterns: [{ urlPattern: "*googletagmanager.com/*" }, { urlPattern: "*google-analytics.com/*" }, { urlPattern: "*/api/address/*" }, NOMINATIM_PATTERN],
   });
   const problems = [];
   let summary = "";
@@ -731,6 +748,7 @@ async function solarCheck(c, variant, typed) {
   const live = variant === "live";
   const offFetch = c.on(async (m) => {
     if (m.method !== "Fetch.requestPaused") return;
+    if (await failDirect(c, m)) return;
     const url = m.params.request.url;
     let body;
     if (url.includes("/api/roof-estimate")) {
@@ -747,7 +765,7 @@ async function solarCheck(c, variant, typed) {
     });
   });
   if (!live) {
-    await c.send("Fetch.enable", { patterns: [{ urlPattern: "*/api/address/*" }, { urlPattern: "*/api/roof-estimate*" }] });
+    await c.send("Fetch.enable", { patterns: [{ urlPattern: "*/api/address/*" }, { urlPattern: "*/api/roof-estimate*" }, NOMINATIM_PATTERN] });
   }
   const problems = [];
   let answers = null;

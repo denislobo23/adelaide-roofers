@@ -13,10 +13,11 @@ export async function GET(request) {
   const blocked = guardAddressRequest(request);
   if (blocked) return unavailable(blocked);
   try {
-    return ok({ suggestions: await suggestAddresses(q) });
+    return ok({ suggestions: await suggestAddresses(q, { signal: request.signal }) });
   } catch (err) {
     const reason = err instanceof LookupUnavailable ? err.reason : "error";
-    console.error("Address suggest failed:", reason, err instanceof LookupUnavailable ? "" : err);
+    // "cancelled": the visitor typed on and their browser dropped this request.
+    if (reason !== "cancelled") console.error("Address suggest failed:", reason, err instanceof LookupUnavailable ? "" : err);
     return unavailable(reason);
   }
 }

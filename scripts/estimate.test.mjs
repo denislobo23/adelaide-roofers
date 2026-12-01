@@ -623,3 +623,17 @@ test("guide-price notice: SMS line, wording and length", async () => {
   for (const name of ["GUIDE_NOTICE}", "GUIDE_NOTICE_SHORT}", "ASSUMPTIONS_TITLE}", "ASSUMPTIONS_NOTE}"]) assert.ok(pdf.includes(name), name);
   assert.ok(!/pitch|segment|groundArea|imagery|roofSizeFromSatellite/i.test(pdf.replace(/\/\/.*|\{\/\*[\s\S]*?\*\/\}/g, "")), "Solar figure in the PDF");
 });
+
+test("address box: direct Nominatim lookup (SA only) with the server route as fallback", async () => {
+  const { searchUrl } = await import("../lib/nominatimShared.js");
+  const u = new URL(searchUrl("57 McLaren Parade, Port Adelaide"));
+  assert.equal(u.origin + u.pathname, "https://nominatim.openstreetmap.org/search");
+  assert.equal(u.searchParams.get("countrycodes"), "au");
+  assert.equal(u.searchParams.get("viewbox"), "129,-25.99,141,-38.1");
+  assert.equal(u.searchParams.get("bounded"), "1");
+  assert.equal(u.searchParams.get("addressdetails"), "1");
+  assert.equal(u.searchParams.get("q"), "57 McLaren Parade, Port Adelaide");
+  const src = (await import("node:fs")).readFileSync(new URL("../components/AddressSearch.jsx", import.meta.url), "utf8");
+  assert.ok(src.indexOf("directLookup(query, signal)") < src.indexOf("serverLookup(query, signal)"), "direct first, then fallback");
+  assert.match(src, /parseResults\(await res\.json\(\)\)/, "SA filter + exact flag applied to direct results");
+});
