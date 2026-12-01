@@ -490,3 +490,28 @@ test("area maps: directions between two suburbs with a key, keyless 'A to B' emb
     "https://maps.google.com/maps?q=Salisbury%20to%20Golden%20Grove%2C%20South%20Australia&z=11&output=embed"
   );
 });
+
+test("nearby suburbs: 6–8 per page, same region, and every suburb linked from at least 3 others", async () => {
+  // lib/nearbySuburbs.js uses the @/ alias; load the data directly instead.
+  const { regions, suburbs } = await import("../data/locations.js");
+  const { suburbCoords } = await import("../data/suburbCoords.js");
+  const src = (await import("node:fs")).readFileSync(new URL("../lib/nearbySuburbs.js", import.meta.url), "utf8")
+    .replace(/import \{ regions, suburbs \} from "@\/data\/locations";\n/, "")
+    .replace(/import \{ suburbCoords \} from "@\/data\/suburbCoords";\n/, "");
+  const mod = await import("data:text/javascript," + encodeURIComponent(
+    `const regions = ${JSON.stringify(regions)}; const suburbs = ${JSON.stringify(suburbs)}; const suburbCoords = ${JSON.stringify(suburbCoords)};\n` + src
+  ));
+  const map = mod.buildNearbyMap(regions, suburbs);
+  const all = Object.values(suburbs).filter((s) => s.ready);
+  assert.equal(Object.keys(map).length, all.length);
+  for (const s of all) {
+    const list = map[s.slug];
+    assert.ok(list.length >= 6 && list.length <= 8, `${s.slug} has ${list.length}`);
+    assert.ok(!list.includes(s.slug), `${s.slug} links to itself`);
+    assert.equal(new Set(list).size, list.length, `${s.slug} has duplicates`);
+    for (const o of list) assert.equal(suburbs[o].region, s.region, `${s.slug} → ${o} crosses regions`);
+    const incoming = all.filter((f) => map[f.slug].includes(s.slug)).length;
+    assert.ok(incoming >= 3, `${s.slug} gets ${incoming} incoming`);
+  }
+  assert.equal(Object.keys(suburbCoords).length, all.length, "every suburb has coordinates");
+});

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { site } from "@/data/config";
 import { regions } from "@/data/locations";
+import SuburbLinks from "@/components/SuburbLinks";
 import { servicePages, serviceSlugs, getServicePage } from "@/data/services-data";
 import CallButton from "@/components/CallButton";
 import ContactForm from "@/components/ContactForm";
@@ -396,6 +397,12 @@ export default async function ServiceDetailPage({ params }) {
                     {r.name} →
                   </Link>
                 ))}
+              </div>
+              <h3 className="mt-8 font-display text-base font-bold tracking-tight text-ink">
+                {s.name} by suburb
+              </h3>
+              <div className="mt-4">
+                <SuburbLinks compact />
               </div>
             </div>
             <div>

@@ -16,6 +16,7 @@ import { regions } from "@/data/locations";
 import { site } from "@/data/config";
 import ContactForm from "@/components/ContactForm";
 import { areaMapEmbedSrc } from "@/lib/satelliteEmbed";
+import SuburbLinks from "@/components/SuburbLinks";
 import EbookCaptureForm from "@/components/EbookCaptureForm";
 import RidgeDivider from "@/components/RidgeDivider";
 import HeroCalculatorMini from "@/components/HeroCalculatorMini";
@@ -558,6 +559,19 @@ export default function Home() {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* ── SUBURBS WE SERVICE — every suburb page, by region ── */}
+      <section id="suburbs" className="mx-auto max-w-wrap px-5 pt-20">
+        <h2 className="font-display text-3xl font-bold tracking-tight text-ink md:text-4xl">
+          Suburbs we service
+        </h2>
+        <p className="mt-3 max-w-xl font-body text-ink/65">
+          Local roofers for these Adelaide suburbs and the streets around them.
+        </p>
+        <div className="mt-8">
+          <SuburbLinks />
         </div>
       </section>
 

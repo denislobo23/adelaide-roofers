@@ -2,7 +2,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { suburbs, regions, getSuburb, siblingSuburbs } from "@/data/locations";
+import { suburbs, regions, getSuburb } from "@/data/locations";
+import { nearbySuburbs } from "@/lib/nearbySuburbs";
 import { site } from "@/data/config";
 import CallButton from "@/components/CallButton";
 import RidgeDivider from "@/components/RidgeDivider";
@@ -49,7 +50,9 @@ export default async function SuburbPage({ params }) {
   if (!s || !s.ready || s.region !== region) notFound();
 
   const r = regions[s.region];
-  const siblings = siblingSuburbs(s.slug).slice(0, 6);
+  // 6–8 nearest suburbs in the region, chosen so every suburb page gets
+  // links from at least 3 others (lib/nearbySuburbs.js).
+  const siblings = nearbySuburbs(s.slug);
 
   return (
     <main>
@@ -293,14 +296,14 @@ export default async function SuburbPage({ params }) {
       {siblings.length > 0 && (
         <section className="mx-auto max-w-wrap px-5 py-16">
           <h2 className="font-display text-xl font-bold tracking-tight text-ink">
-            Other suburbs in the {r.name.toLowerCase()}
+            Nearby suburbs in the {r.name.toLowerCase()}
           </h2>
           <div className="mt-6 flex flex-wrap gap-3">
             {siblings.map((sib) => {
               const linkable = sib.ready;
               return linkable ? (
                 <Link key={sib.slug} href={`/${sib.region}/${sib.slug}`} className="rounded-lg border border-mortar bg-white px-4 py-2 font-display text-sm font-semibold text-steel transition hover:border-clay hover:text-clay">
-                  {sib.name}
+                  Roof repairs in {sib.name}
                 </Link>
               ) : (
                 <span key={sib.slug} className="rounded-lg border border-dashed border-mortar px-4 py-2 font-display text-sm font-semibold text-ink/35">
