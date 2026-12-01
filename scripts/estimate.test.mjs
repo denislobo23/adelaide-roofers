@@ -531,3 +531,10 @@ test("suburb content batches: complete, no overlap, and each suburb exists in th
     assert.ok(c.faqs.length >= 3 && c.faqs.every((f) => f.q && f.a), `${slug} faqs`);
   }
 });
+
+test("phone: tracking number shown and linked the same way everywhere", async () => {
+  const { PHONE_DISPLAY, PHONE_HREF } = await import("../lib/siteConfig.js");
+  assert.equal(PHONE_DISPLAY, "08 7110 5092");
+  assert.equal(PHONE_HREF, "tel:+61871105092");
+  assert.equal("tel:+61" + PHONE_DISPLAY.replace(/\s/g, "").slice(1), PHONE_HREF);
+});
