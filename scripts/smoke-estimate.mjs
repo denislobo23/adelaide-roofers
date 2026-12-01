@@ -825,8 +825,10 @@ async function solarCheck(c, variant, typed) {
       if (answers.roofSizeM2 !== want.size || answers.roofSizeFromSatellite !== want.flag) {
         problems.push(`answers: ${answers.roofSizeM2} m², flag ${answers.roofSizeFromSatellite} (expected ${want.size}, ${want.flag})`);
       }
-      if (!live && answers.satelliteRoofPitchDeg !== 22) problems.push(`answers.satelliteRoofPitchDeg ${answers.satelliteRoofPitchDeg} (expected 22, info only)`);
-      info = `answers ${answers.roofSizeM2} m², roofSizeFromSatellite ${answers.roofSizeFromSatellite}, pitch ${answers.satelliteRoofPitchDeg}° (info only)`;
+      // Solar data must not be saved with the lead (Google Solar terms 21.2).
+      const solarKeys = Object.keys(answers).filter((k) => /pitch|segment|ground|imagery/i.test(k));
+      if (solarKeys.length) problems.push(`Solar data in the answers: ${solarKeys.join(", ")}`);
+      info = `answers ${answers.roofSizeM2} m², roofSizeFromSatellite ${answers.roofSizeFromSatellite}, no Solar data in answers`;
     } else if (variant === "none") {
       if (shown) problems.push("card shown with no suggestion");
       info = "size step unchanged";

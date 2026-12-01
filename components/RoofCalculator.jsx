@@ -450,14 +450,10 @@ export default function RoofCalculator() {
     completeStep();
     sessionStorage.setItem(
       "roofEstimateAnswers",
-      JSON.stringify(
-        normaliseAnswers({
-          ...form,
-          address: tidyAddress(form.address),
-          // Information only (saved inside the lead's message text); no price uses it.
-          ...(suggestion?.pitchDeg != null ? { satelliteRoofPitchDeg: suggestion.pitchDeg } : {}),
-        })
-      )
+      // The satellite pitch is shown on the size step only and is NOT put in
+      // the answers: they end up in the saved lead, and Google's Solar terms
+      // (21.2) don't allow keeping Solar data longer than 30 days.
+      JSON.stringify(normaliseAnswers({ ...form, address: tidyAddress(form.address) }))
     );
     router.push("/get-my-estimate");
   };

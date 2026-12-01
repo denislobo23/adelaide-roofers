@@ -46,7 +46,7 @@ Still open:
 7. **Falling back.** If there's no data, an error, a timeout, a limit hit, or the switch is off, no card appears. The step looks exactly as it does today, with no error message.
 8. **What's stored.**
    - **The lead:** `roofSizeM2`, whatever the customer chose. No coordinates, sections or raw Solar data go into the lead, PDF, emails or logs.
-   - **Pitch (added 1 December 2026, information only):** the card says "about X m² with a pitch of about Y°", plus "These are estimates…" and the imagery date. The pitch goes into the answers as `satelliteRoofPitchDeg`, which ends up only inside the lead's `message` text (no schema change). No price, PDF, SMS or email uses it; a unit test checks prices and the breakdown are identical with and without it.
+   - **Pitch (added 1 December 2026, information only):** the card says "about X m² with a pitch of about Y°", plus "These are estimates…" and the imagery date. It is shown on screen only: it is NOT put in the answers, so it never reaches the lead, PDF, SMS or email. Google's Solar terms (21.2) only allow keeping Solar data for 30 days, and leads are kept indefinitely. The smoke test fails if pitch, segment, ground-area or imagery fields appear in the answers.
    - **Flag (decided: yes):** `roofSizeFromSatellite: true`, set only if the customer tapped "Use 210 m²" and didn't move the slider afterwards; false if they set the size themselves; empty for jobs with no size step. It contains no Google data and would show how often the suggestion gets accepted.
 
 ## Limits
