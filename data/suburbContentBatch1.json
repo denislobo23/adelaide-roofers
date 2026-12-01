@@ -1,0 +1,351 @@
+{
+  "_readme": "Batch 1 unique local content for 7 Adelaide Roofers suburb pages. Section order on each page: atAGlance box, heading, localIntro paragraphs (local story, what it means for the roof, local conditions), faqs, then the existing nearby-suburbs block. Use the text exactly as written. Do not add or change facts. sources are for spot-checking only, not for display.",
+  "suburbs": {
+    "findon": {
+      "region": "western-suburbs",
+      "heading": "Roofing in Findon: what the local housing means for your roof",
+      "localIntro": [
+        "Findon sits about 6.5 km north-west of the Adelaide CBD in the City of Charles Sturt. The land was granted in 1839 and subdivided in 1848, and Findon Road, Crittenden Road and Grange Road are the main routes through it today. Property listings in the suburb show 1960s family homes standing alongside townhouses and units built in the 2000s and 2010s, so roof ages and styles vary a lot from street to street.",
+        "On a 1960s house with its original roof, the usual trouble spots are worn ridge capping and pointing, cracked or slipped tiles, rusted valleys and flashings, and gutters that have reached the end of their life. Newer infill homes have different problems: simple low-maintenance roofs with short eaves, often built close to a boundary or sharing a wall, where flashing details and tight access matter more than general wear.",
+        "If your Findon home was built before the 1990s, some materials around the roof and eaves may contain asbestos. Do not drill, cut, scrape or pressure-wash anything you suspect, and have it checked before any work starts."
+      ],
+      "faqs": [
+        {
+          "q": "Is it better to repair or replace the roof on a 1960s Findon home?",
+          "a": "It depends on the condition, not just the age. If the tiles are sound and the problem is failed ridge pointing, a few cracked tiles or worn flashings, a repair or a re-bed and re-point is usually the cheaper option. If tiles are cracking widely, sheets are rusting through or the roof leaks in several places, replacement often costs less over time than repeated repairs. An inspection will show which case you are in."
+        },
+        {
+          "q": "How are roofs on newer Findon townhouses and units different?",
+          "a": "They tend to be lighter and simpler, with short eaves and often a shared or close boundary. Leaks there are more often caused by flashing details, blocked box gutters or loose fixings than by general wear. Access can be tight, so tell the roofer about neighbours or shared walls up front, and check who is responsible if the roof is part of a strata or community title."
+        },
+        {
+          "q": "Should I worry about asbestos in an older Findon roof?",
+          "a": "Homes built before the 1990s can contain asbestos in places such as eaves, fascias or some sheeting. If you suspect it, leave it undisturbed and have it identified by a licensed assessor first, so that any removal is done safely and legally."
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Findon,_South_Australia",
+        "https://www.onthehouse.com.au/property/sa/findon-5023/13-crittenden-rd-findon-sa-5023-10538250",
+        "https://www.onthehouse.com.au/property/sa/findon-5023/35-timms-st-findon-sa-5023-39711656"
+      ],
+      "atAGlance": [
+        {
+          "label": "Council",
+          "value": "City of Charles Sturt"
+        },
+        {
+          "label": "Distance from CBD",
+          "value": "About 6.5 km north-west"
+        },
+        {
+          "label": "Postcode",
+          "value": "5023"
+        },
+        {
+          "label": "Main roads",
+          "value": "Findon Road, Crittenden Road, Grange Road"
+        },
+        {
+          "label": "Land first subdivided",
+          "value": "1848"
+        }
+      ]
+    },
+    "happy-valley": {
+      "region": "southern-suburbs",
+      "heading": "Roofing in Happy Valley: a green setting with its own roof care needs",
+      "localIntro": [
+        "Happy Valley is about 20 km south of the Adelaide CBD in the City of Onkaparinga. The suburb used to have its own council until it merged into Onkaparinga in 1997. It is best known for the Happy Valley Reservoir, completed in the 1890s, and the large water treatment plant beside it. With the reservoir, golf courses and native bushland around its edges, parts of the suburb have kept a semi-rural feel that most of the south has lost.",
+        "That green setting has a practical side for roofs. Properties near reserves, bushland or mature trees collect leaf litter, twigs and bark in gutters and valleys, which can block downpipes and push water back under tiles or sheeting in heavy rain. Regular gutter cleaning, leaf guards where they suit the roof, and a check of the valleys after windy weather are the cheapest roof maintenance you can do here.",
+        "Because Happy Valley is inland, salt-air corrosion is much less of a concern than on the coast. Age, blocked gutters and storm damage from wind and fallen branches are the more likely causes of trouble."
+      ],
+      "faqs": [
+        {
+          "q": "Do leaves from nearby bushland and trees cause roof problems in Happy Valley?",
+          "a": "They can. Leaf litter and bark build up in gutters and valleys, block downpipes and can force water back under tiles or sheeting during heavy rain. Cleaning gutters regularly, fitting leaf guards where suitable, and checking valleys after storms protect the roof for very little cost."
+        },
+        {
+          "q": "Is salt air a problem for roofs in Happy Valley?",
+          "a": "Much less than at the coast. Happy Valley is inland, so salt spray is not the main concern. Roof age, blocked gutters, and wind or fallen-branch damage are more likely causes of problems."
+        },
+        {
+          "q": "How does the mix of homes in Happy Valley change the roof work?",
+          "a": "Parts of the suburb keep a semi-rural character while other parts are newer residential estates. Older homes tend to need ridge re-bedding, flashing repairs or replacement of worn roofing, while newer ones more often need gutter, flashing or fixing repairs. An inspection should first establish the roof type and age, then match the work to it."
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Happy_Valley,_South_Australia",
+        "https://en.wikipedia.org/wiki/Happy_Valley_Reservoir",
+        "https://en.wikipedia.org/wiki/City_of_Happy_Valley",
+        "https://www.sawater.com.au/featured-news/celebrating-120-years-of-water-at-happy-valley-reservoir"
+      ],
+      "atAGlance": [
+        {
+          "label": "Council",
+          "value": "City of Onkaparinga"
+        },
+        {
+          "label": "Distance from CBD",
+          "value": "About 20 km south"
+        },
+        {
+          "label": "Postcode",
+          "value": "5159"
+        },
+        {
+          "label": "Local landmark",
+          "value": "Happy Valley Reservoir (1890s)"
+        }
+      ]
+    },
+    "payneham": {
+      "region": "eastern-suburbs",
+      "heading": "Roofing in Payneham: older homes and heritage-sensitive streets",
+      "localIntro": [
+        "Payneham is an inner-eastern suburb about 6 km from the Adelaide CBD, in the City of Norwood Payneham & St Peters. It was its own council, the City of Payneham, until the 1997 merger. Payneham Road forms its northern edge and Portrush Road runs through the middle. The wider council area is known for older housing such as bluestone villas in St Peters and single-fronted workers cottages in Stepney, and the council has been extending heritage protection, including a recent planning change covering 20 inter-war homes and part of nearby Heathpool.",
+        "For roofing, that history means older homes need more care than a standard re-roof: matching the original roof shape and materials, handling old flashings and gutters properly, and finding out whether heritage rules apply before you change anything visible from the street. Ask the council first if your home is listed or sits in a heritage area.",
+        "Older roofs here commonly show worn ridge capping, rusted valleys and flashings, and gutters past their life. Re-roofing an old house often uncovers rotten battens or old sarking that need dealing with too. If the home was built before the 1990s, some roof-related materials may contain asbestos, so do not disturb anything suspect before it has been checked."
+      ],
+      "faqs": [
+        {
+          "q": "Does my Payneham home need approval before I change the roof?",
+          "a": "Often not for a like-for-like replacement, but homes that are heritage-listed or in a heritage-sensitive streetscape can face extra rules about visible changes. The City of Norwood Payneham & St Peters has been adding protection for some inter-war homes, so ask the council before changing the colour, profile or material of a street-facing roof."
+        },
+        {
+          "q": "What roof problems are typical for older homes around Payneham?",
+          "a": "The usual ones are worn ridge capping and pointing, rusted flashings and valleys, failed old gutters, and framing or battens that have moved or rotted over the decades. These are often found only when the roof is opened up, so it helps to allow for some extra work in the quote."
+        },
+        {
+          "q": "Can a roofer match the look of an older Payneham home?",
+          "a": "Usually yes, if you say so at the quoting stage. Ask for the same profile, similar colour and traditional details such as ridge capping and flashings. For heritage-listed homes, check what the council expects before you choose materials."
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Payneham,_South_Australia",
+        "https://en.wikipedia.org/wiki/City_of_Payneham",
+        "https://www.npsp.sa.gov.au/files/13267_built_heritage_strategy_2022-2027.pdf",
+        "https://www.dhud.sa.gov.au/news/a-new-era-of-south-australian-history-given-heritage-protection"
+      ],
+      "atAGlance": [
+        {
+          "label": "Council",
+          "value": "City of Norwood Payneham & St Peters"
+        },
+        {
+          "label": "Distance from CBD",
+          "value": "About 6 km east"
+        },
+        {
+          "label": "Main roads",
+          "value": "Payneham Road, Portrush Road"
+        },
+        {
+          "label": "Former council",
+          "value": "City of Payneham (until 1997)"
+        }
+      ]
+    },
+    "seaton": {
+      "region": "western-suburbs",
+      "heading": "Roofing in Seaton: post-war homes and a suburb in transition",
+      "localIntro": [
+        "Seaton is about 9 km from the Adelaide CBD in the City of Charles Sturt, and is home to the Royal Adelaide Golf Club. Its housing is tied to industry. When the Holden plant at Woodville and the munitions factory at Hendon drew workers to the area, the South Australian Housing Trust built large areas of low-cost workers housing in Seaton and nearby suburbs, including semi-detached cottages from the late 1940s.",
+        "Homes from that era are now 70 or more years old, so an original roof and its gutters are well past their normal life, unless they have been replaced at some point. Listings show many blocks redeveloped with two-storey homes and units, and the State Government has proposed rezoning about 39 hectares of Seaton for urban renewal, so more change is likely.",
+        "Typical issues on older Seaton roofs include worn tile pointing, cracked or slipped tiles, rusty fixings and valleys that have started to leak. On newer builds, the leak points are more often box gutters, wall junctions and flashings. If your home was built before the 1990s, treat any suspect eaves or sheeting as possible asbestos and have it assessed before work begins."
+      ],
+      "faqs": [
+        {
+          "q": "My Seaton house is an original post-war home. Is the roof likely at the end of its life?",
+          "a": "If it has never been replaced, quite possibly. Roofs on homes built in the late 1940s and 1950s are now 70 or more years old, beyond the normal life of tiles, iron sheeting and gutters. A roofer can tell you whether patching will do for a few more years or whether replacement is the better value."
+        },
+        {
+          "q": "How do roofs on new Seaton builds differ from the older homes?",
+          "a": "Newer two-storey homes and units have more roof edges, box gutters and wall junctions, which are the usual leak points when flashing is not done well. They also sit close to boundaries, so access needs planning. Older homes are more about age-related wear."
+        },
+        {
+          "q": "Should I get a roof inspection before buying an older Seaton home?",
+          "a": "It is a good idea. A general building inspection looks at the roof, but a dedicated roof inspection goes further into tile condition, flashings, gutters and the roof space, and can give you a rough repair or replacement cost to use when negotiating."
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Seaton,_South_Australia",
+        "https://renewalsa.sa.gov.au/assets/volumes/downloads/Seaton/1-Corporate-engagement-panels.pdf",
+        "https://yoursay.sa.gov.au/seaton-code-amendment/widgets/470503/faqs",
+        "https://www.onthehouse.com.au/property/sa/seaton-5023/33-seaton-tce-seaton-sa-5023-10384169"
+      ],
+      "atAGlance": [
+        {
+          "label": "Council",
+          "value": "City of Charles Sturt"
+        },
+        {
+          "label": "Distance from CBD",
+          "value": "About 9 km"
+        },
+        {
+          "label": "Postcode",
+          "value": "5023"
+        },
+        {
+          "label": "Local landmark",
+          "value": "Royal Adelaide Golf Club"
+        },
+        {
+          "label": "Housing history",
+          "value": "South Australian Housing Trust workers housing from the 1940s"
+        }
+      ]
+    },
+    "reynella": {
+      "region": "southern-suburbs",
+      "heading": "Roofing in Reynella: wine country history and decades of growth",
+      "localIntro": [
+        "Reynella is about 20 km south of the Adelaide CBD, in the north of the City of Onkaparinga. It takes its name from John Reynell, who planted vines here in the late 1830s. His winery made its first substantial vintage in 1844, and the former Hardy's winery complex in neighbouring Old Reynella is a State Heritage Place. As Adelaide grew in the 1950s the district was split into Reynella and Old Reynella, and since around 1960 the surrounding farmland has been turned into housing. Main South Road forms its eastern edge, with Sherriffs Road to the south and the Field River to the north.",
+        "Growth in stages means that one Reynella street can include homes built decades apart, so roof age, material and condition vary from house to house. Do not assume your roof matches your neighbour's. Homes from the 1960s to the 1980s are now at the stage where first major work comes due: failed ridge pointing, cracked tiles, rusty flashings and tired gutters.",
+        "For a roof of this age, an inspection that checks the tiles or sheets, the ridge and valley details and the roof space is better value than patching one leak at a time."
+      ],
+      "faqs": [
+        {
+          "q": "Why can roofs on the same Reynella street be so different in age?",
+          "a": "The suburb grew in stages from farmland after about 1960, so neighbouring homes can be many years apart in age. That means different materials, different wear and different repair needs, even on one street."
+        },
+        {
+          "q": "What should I have checked on a Reynella roof that is 40 to 60 years old?",
+          "a": "Ridge capping and pointing, cracked or slipped tiles, rusted valleys and flashings, sagging or leaking gutters, and any stains or damp in the ceiling or roof space. Fixing the small problems early often delays a much larger replacement bill."
+        },
+        {
+          "q": "Does the heritage-listed winery site in Old Reynella affect roof work on my home?",
+          "a": "The listing applies to the winery complex itself, not to ordinary homes nearby. If your own property is heritage-listed or in a heritage area, check with the City of Onkaparinga before changing a street-facing roof."
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Reynella,_South_Australia",
+        "https://en.wikipedia.org/wiki/Old_Reynella,_South_Australia",
+        "https://www.onkaparingacity.com/Services/History-and-heritage/Built-heritage/Heritage-properties/DP-77674-ID508-Hardys",
+        "https://en.wikipedia.org/wiki/John_Reynell"
+      ],
+      "atAGlance": [
+        {
+          "label": "Council",
+          "value": "City of Onkaparinga"
+        },
+        {
+          "label": "Distance from CBD",
+          "value": "About 20 km south"
+        },
+        {
+          "label": "Postcode",
+          "value": "5161"
+        },
+        {
+          "label": "Established",
+          "value": "1840"
+        },
+        {
+          "label": "Boundaries",
+          "value": "Main South Road, Sherriffs Road, Field River"
+        }
+      ]
+    },
+    "flagstaff-hill": {
+      "region": "southern-suburbs",
+      "heading": "Roofing in Flagstaff Hill: roofs now at their first big service",
+      "localIntro": [
+        "Flagstaff Hill is about 16 km south of the Adelaide CBD in the City of Onkaparinga. It is named after the hill where Colonel William Light's survey teams left a flagstaff as a trig point in the late 1830s, and the suburb itself was established in 1967. It is a leafy suburb built around Sturt Gorge Recreation Park, with parks and reserves running through it, and Flagstaff Road carries commuter traffic between the coastal plain and the hills.",
+        "Because the suburb was developed from 1967, many roofs are now 40 to 55 years old or more. At that age, the first major work usually comes due, even where the tiles or sheets themselves are in decent shape: ridge bedding and pointing, flashings, valleys and gutters tend to fail first.",
+        "Homes near the gorge and the reserves are also exposed to more leaf and bark fall. Overhanging branches can scrape roofing and drop debris into gutters, so trimming trees back and keeping gutters clear matters here."
+      ],
+      "faqs": [
+        {
+          "q": "When does a roof on a 1970s or 1980s Flagstaff Hill home usually need major work?",
+          "a": "Often around now. Tiles can last a long time, but the ridge bedding and pointing, flashings and gutters wear out sooner. A roof inspection can show whether you need targeted repairs now or a full replacement in the next few years."
+        },
+        {
+          "q": "My Flagstaff Hill home backs onto a reserve. Is there anything I should do for the roof?",
+          "a": "Keep gutters clear of leaves and bark, think about leaf guards, and have overhanging branches trimmed so they do not scrape the roof or drop debris into valleys. Check the roof after storms for fallen branches or displaced tiles."
+        },
+        {
+          "q": "What should I get checked on my roof before selling a Flagstaff Hill home?",
+          "a": "Loose or cracked tiles, ridge capping, flashings, gutters and any ceiling stains. Buyers' inspectors look at these, so fixing small defects before listing can avoid price negotiations later."
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Flagstaff_Hill,_South_Australia",
+        "https://wikwiand-revamp.pages.dev/en/Flagstaff_Hill,_South_Australia",
+        "https://Www.Wikipedia.org/wiki/Flagstaff_Road"
+      ],
+      "atAGlance": [
+        {
+          "label": "Council",
+          "value": "City of Onkaparinga"
+        },
+        {
+          "label": "Distance from CBD",
+          "value": "About 16 km south"
+        },
+        {
+          "label": "Postcode",
+          "value": "5159"
+        },
+        {
+          "label": "Established",
+          "value": "1967"
+        },
+        {
+          "label": "Local landmark",
+          "value": "Sturt Gorge Recreation Park"
+        }
+      ]
+    },
+    "campbelltown": {
+      "region": "eastern-suburbs",
+      "heading": "Roofing in Campbelltown: from market gardens to established suburb",
+      "localIntro": [
+        "Campbelltown is a north-eastern suburb about 8.7 km from the Adelaide CBD, in the City of Campbelltown. It is named after Charles James Fox Campbell, an early settler whose original home, Lochend, is still located near the River Torrens on Lochend Drive. Market gardening was the main local industry until the middle of the 20th century. Land began to be subdivided for housing in the 1960s, and the sections beside the river were the last to be developed. Lower North East Road crosses the middle of the suburb, and the River Torrens and its parklands run along its north-west edge.",
+        "Many Campbelltown homes therefore date from the 1960s onward, so their roofs are now around 55 to 65 years old if original. The common issues at that age are failed ridge bedding and pointing, cracked or slipped tiles, rusted flashings and valleys, and tired gutters.",
+        "Homes near the river and the linear park often have mature trees close by, which means more leaf litter in gutters and a higher chance of branch damage in a storm. Cleaning gutters regularly and keeping branches trimmed back is worthwhile maintenance."
+      ],
+      "faqs": [
+        {
+          "q": "Many Campbelltown homes were built after the market gardens were subdivided. What does that mean for their roofs?",
+          "a": "Housing began going up from the 1960s, so original roofs are now about 55 to 65 years old. Tiles may still be in reasonable shape, but ridge pointing, flashings and gutters have often reached the end of their life and are the first things to fix."
+        },
+        {
+          "q": "I live near the River Torrens. Are there extra roof risks?",
+          "a": "Mature trees near the river and parklands mean more leaf litter in gutters and a greater chance of branches scraping or landing on the roof. Keep gutters clear, trim overhanging branches, and check the roof after storms."
+        },
+        {
+          "q": "How can I tell whether my roof needs repair or just a clean?",
+          "a": "Moss, lichen and dirt are often cosmetic. Cracked or slipped tiles, rusted or lifting sheets, sagging gutters, and stains or damp on ceilings point to a real problem. If you are not sure, an inspection will tell you whether cleaning, repair or replacement is the right job."
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Campbelltown,_South_Australia",
+        "https://www.campbelltown.sa.gov.au/council/our-city/local-history/ourfruitfulrecord/our-fruitful-record-themes/our-fruitful-record-land",
+        "https://www.campbelltown.sa.gov.au/historyofcampbelltown"
+      ],
+      "atAGlance": [
+        {
+          "label": "Council",
+          "value": "City of Campbelltown"
+        },
+        {
+          "label": "Distance from CBD",
+          "value": "About 8.7 km north-east"
+        },
+        {
+          "label": "Postcode",
+          "value": "5074"
+        },
+        {
+          "label": "Main road",
+          "value": "Lower North East Road"
+        },
+        {
+          "label": "Named after",
+          "value": "Charles James Fox Campbell"
+        }
+      ]
+    }
+  }
+}

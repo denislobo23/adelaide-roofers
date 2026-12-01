@@ -515,3 +515,16 @@ test("nearby suburbs: 6–8 per page, same region, and every suburb linked from 
   }
   assert.equal(Object.keys(suburbCoords).length, all.length, "every suburb has coordinates");
 });
+
+test("suburb content batch 1: complete, and each suburb exists in the right region", async () => {
+  const { suburbs } = await import("../data/locations.js");
+  const fs = await import("node:fs");
+  const data = JSON.parse(fs.readFileSync(new URL("../data/suburbContentBatch1.json", import.meta.url), "utf8")).suburbs;
+  assert.deepEqual(Object.keys(data).sort(), ["campbelltown", "findon", "flagstaff-hill", "happy-valley", "payneham", "reynella", "seaton"]);
+  for (const [slug, c] of Object.entries(data)) {
+    assert.ok(suburbs[slug]?.ready, `${slug} missing`);
+    assert.equal(c.region, suburbs[slug].region, `${slug} region`);
+    assert.ok(c.heading && c.localIntro.length && c.atAGlance.length, `${slug} incomplete`);
+    assert.ok(c.faqs.length >= 3 && c.faqs.every((f) => f.q && f.a), `${slug} faqs`);
+  }
+});

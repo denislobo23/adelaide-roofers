@@ -11,6 +11,24 @@ import ContactForm from "@/components/ContactForm";
 import EbookCaptureForm from "@/components/EbookCaptureForm";
 import HeroCalculatorMini from "@/components/HeroCalculatorMini";
 import { SuburbSchema, BreadcrumbSchema } from "@/components/SchemaMarkup";
+import { servicePages } from "@/data/services-data";
+import localContent from "@/data/suburbContentBatch1.json";
+
+// New local content for some suburbs (data/suburbContentBatch1.json). Where
+// it exists it replaces the old local section text, service cards and FAQs.
+// Its "sources" field is for checking only and is never displayed.
+const LOCAL = localContent.suburbs;
+
+// Service pages the old service cards covered, as plain links.
+function cardServiceLinks(cards) {
+  const slugs = cards.map((c) =>
+    /restoration/i.test(c.title) ? "roof-restoration"
+      : /re-?point|re-?bed/i.test(c.title) ? "ridge-capping"
+      : /leak/i.test(c.title) ? "roof-leak-repair"
+      : "roof-repairs"
+  );
+  return [...new Set(slugs)].filter((sl) => servicePages[sl]);
+}
 
 // Same list as app/page.js and app/free-guide/page.js — keep all three in
 // sync if this changes.
@@ -53,10 +71,12 @@ export default async function SuburbPage({ params }) {
   // 6–8 nearest suburbs in the region, chosen so every suburb page gets
   // links from at least 3 others (lib/nearbySuburbs.js).
   const siblings = nearbySuburbs(s.slug);
+  const local = LOCAL[s.slug];
+  const faqs = local ? local.faqs : s.faqs;
 
   return (
     <main>
-      <SuburbSchema suburb={s} />
+      <SuburbSchema suburb={{ ...s, faqs }} />
       <BreadcrumbSchema
         items={[
           { name: "Home", url: "/" },
@@ -106,6 +126,29 @@ export default async function SuburbPage({ params }) {
       {/* ── LOCAL CONTEXT (the genuinely unique part) ──────── */}
       <section className="mx-auto max-w-wrap px-5 py-16">
         <div className="grid gap-12 md:grid-cols-[1.4fr_0.6fr] md:items-start">
+          {local ? (
+          <div>
+            <h2 className="font-display text-2xl font-bold tracking-tight text-ink md:text-3xl">
+              {local.heading}
+            </h2>
+            {local.localIntro.map((para, i) => (
+              <p key={i} className={`${i ? "mt-4" : "mt-5"} font-body leading-relaxed text-ink/75`}>{para}</p>
+            ))}
+
+            <figure className="mt-8 overflow-hidden rounded-2xl border border-mortar">
+              <img src={s.problemImage} alt={`Common roof issues on homes around ${s.name}`} className="h-64 w-full object-cover" />
+            </figure>
+
+            <p className="mt-8 flex flex-wrap gap-x-5 gap-y-2 font-body text-sm">
+              <span className="font-semibold text-ink">Related services:</span>
+              {cardServiceLinks(s.services).map((sl) => (
+                <Link key={sl} href={`/services/${sl}`} className="font-medium text-clay hover:text-clay-deep">
+                  {servicePages[sl].name}
+                </Link>
+              ))}
+            </p>
+          </div>
+          ) : (
           <div>
             <span className="eyebrow text-clay">Roofing in {s.name}</span>
             <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-ink md:text-3xl">
@@ -143,9 +186,23 @@ export default async function SuburbPage({ params }) {
               ))}
             </div>
           </div>
+          )}
 
           {/* Sidebar: map + areas covered */}
           <aside className="space-y-6 md:sticky md:top-24">
+            {local && (
+              <div className="rounded-2xl border border-mortar bg-white p-5">
+                <span className="eyebrow text-steel">{s.name} at a glance</span>
+                <dl className="mt-3 space-y-2.5">
+                  {local.atAGlance.map((row) => (
+                    <div key={row.label}>
+                      <dt className="font-body text-xs text-ink/55">{row.label}</dt>
+                      <dd className="font-body text-sm font-medium text-ink">{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
             <div className="overflow-hidden rounded-2xl border border-mortar bg-white">
               <img src={s.mapImage} alt={`Map of the ${s.name} area`} className="h-48 w-full object-cover" />
               <div className="p-4">
@@ -272,7 +329,7 @@ export default async function SuburbPage({ params }) {
             {s.name} roofing FAQs
           </h2>
           <div className="mt-8 divide-y divide-mortar">
-            {s.faqs.map((f, i) => (
+            {faqs.map((f, i) => (
               <details key={i} className="group py-5">
                 <summary className="flex cursor-pointer items-center justify-between font-display font-semibold tracking-tight text-ink marker:content-['']">
                   {f.q}
