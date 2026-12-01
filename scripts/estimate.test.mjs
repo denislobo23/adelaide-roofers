@@ -8,13 +8,14 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { estimateCost, liveRange, MAX_RANGE_RATIO } from "../lib/pricing.js";
+import { estimateCost, liveRange, MAX_RANGE_RATIO, normaliseAnswers } from "../lib/pricing.js";
 import { buildEstimateBreakdown, allocate } from "../lib/estimateBreakdown.js";
 import { formatNominatimAddress, suburbFromAddress, looksLikeAddress, tidyAddress, withTypedNumber } from "../lib/formatAddress.js";
 import { parseResults } from "../lib/nominatim.js";
 import { rankSuggestions } from "../lib/rankSuggestions.js";
 import { roofFromInsights, shapeFromSegments, distanceM, roofDetails } from "../lib/roofFromSolar.js";
 import { makeSolarCache } from "../lib/solarCache.js";
+import { GUIDE_NOTICE, GUIDE_NOTICE_SMS, customerSmsText, smsSegments } from "../lib/guideNotice.js";
 import { takeSolarCall, dailyLimit } from "../lib/solarBudget.js";
 import { solarEnabled } from "../lib/solar.js";
 import { satelliteEmbedSrc, areaMapEmbedSrc } from "../lib/satelliteEmbed.js";
@@ -585,4 +586,40 @@ test("pitch is information only: satelliteRoofPitchDeg never changes a price or 
       assert.deepEqual(with_, buildEstimateBreakdown({ answers: a, estimate: estimateCost(a) }));
     }
   }
+});
+
+test("guide-price change: prices and breakdown totals are exactly as before (golden values, 1 Dec 2026)", () => {
+  const cases = {
+    restoration: [{ jobType: "restoration", roofSizeM2: 210, storeys: "single", material: "concreteTile", complexity: "hip" }, [4700, 8400, 2620, 3140]],
+    replacement: [{ jobType: "replacement", roofSizeM2: 220, storeys: "double", currentMaterial: "concreteTile", desiredMaterial: "colorbond", complexity: "gable" }, [24800, 39600, 12880, 12880]],
+    asbestos: [{ jobType: "restoration", roofSizeM2: 180, storeys: "single", material: "asbestos", complexity: "hip" }, [22400, 35800, 11640, 13970]],
+    painting: [{ jobType: "painting", roofSizeM2: 150, storeys: "single", material: "colorbond", complexity: "flat" }, [2600, 3800, 1280, 1540]],
+    repairs: [{ jobType: "repairs", storeys: "single", material: "concreteTile", repairAreas: "few" }, [1000, 1400, 420, 780]],
+    gutters: [{ jobType: "gutters", storeys: "single", gutterLengthM: 40 }, [2200, 2900, 1020, 1220]],
+  };
+  for (const [name, [raw, want]] of Object.entries(cases)) {
+    const a = normaliseAnswers(raw);
+    const e = estimateCost(a);
+    const b = buildEstimateBreakdown({ answers: a, estimate: e });
+    assert.deepEqual([e.low, e.high, b.materialsTotal, b.labourTotal], want, name);
+  }
+});
+
+test("guide-price notice: SMS line, wording and length", async () => {
+  const sms = customerSmsText({ firstName: "Sam", address: "1 Example Street, Marion SA 5043", shortUrl: "https://adelaideroofers.com.au/e/AR-20261201-1234", phone: "08 7110 5092" });
+  assert.ok(sms.includes("Guide price only - a roofer confirms the price after inspecting your roof."));
+  assert.ok(sms.startsWith("Hi Sam, here's your Adelaide Roofers estimate for 1 Example Street, Marion SA 5043: https://adelaideroofers.com.au/e/AR-20261201-1234 "));
+  assert.ok(sms.endsWith("Questions? Call 08 7110 5092."));
+  assert.deepEqual(smsSegments(sms), { encoding: "GSM-7", length: 238, segments: 2 });
+  assert.equal(smsSegments("x".repeat(160)).segments, 1);
+  assert.equal(smsSegments("x".repeat(161)).segments, 2);
+  assert.equal(smsSegments("€".repeat(80)).segments, 1); // € counts double in GSM-7
+  assert.equal(smsSegments("Hi 😀").encoding, "UCS-2");
+  assert.equal(GUIDE_NOTICE, "GUIDE PRICE ONLY. A ROOFER MUST INSPECT YOUR ROOF AND CONFIRM THE PRICE BEFORE ANY WORK IS BOOKED. THE FINAL PRICE MAY BE HIGHER OR LOWER.");
+  assert.equal(GUIDE_NOTICE_SMS, "Guide price only - a roofer confirms the price after inspecting your roof.");
+  // The PDF uses the shared wording and never any Solar figure.
+  const fs = await import("node:fs");
+  const pdf = fs.readFileSync(new URL("../components/pdf/EstimatePDF.jsx", import.meta.url), "utf8");
+  for (const name of ["GUIDE_NOTICE}", "GUIDE_NOTICE_SHORT}", "ASSUMPTIONS_TITLE}", "ASSUMPTIONS_NOTE}"]) assert.ok(pdf.includes(name), name);
+  assert.ok(!/pitch|segment|groundArea|imagery|roofSizeFromSatellite/i.test(pdf.replace(/\/\/.*|\{\/\*[\s\S]*?\*\/\}/g, "")), "Solar figure in the PDF");
 });

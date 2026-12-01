@@ -10,6 +10,7 @@
 
 import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
 import { RANGE_LABEL, ASBESTOS_RESTORE_MESSAGE, SLATE_PAINT_MESSAGE } from "@/lib/pricing";
+import { GUIDE_NOTICE, GUIDE_NOTICE_SHORT, ASSUMPTIONS_TITLE, ASSUMPTIONS_NOTE } from "@/lib/guideNotice";
 import { PHONE_DISPLAY } from "@/lib/siteConfig";
 
 const styles = StyleSheet.create({
@@ -107,6 +108,56 @@ const styles = StyleSheet.create({
     lineHeight: 1.55,
     marginBottom: 6,
   },
+  // Big "guide price only" notice, directly under the price range.
+  guideNotice: {
+    borderWidth: 2.5,
+    borderStyle: "solid",
+    borderColor: "#2A2724",
+    backgroundColor: "#FFF1B8",
+    borderRadius: 6,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    marginTop: -4,
+    marginBottom: 6,
+  },
+  guideNoticeText: {
+    fontSize: 12.5,
+    fontFamily: "Helvetica-Bold",
+    color: "#1A1816",
+    textAlign: "center",
+    lineHeight: 1.4,
+  },
+  assumptionsBox: {
+    borderWidth: 1.5,
+    borderStyle: "solid",
+    borderColor: "#C9BFB3",
+    borderRadius: 6,
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 6,
+    marginTop: 18,
+  },
+  assumptionsTitle: {
+    fontSize: 11,
+    fontFamily: "Helvetica-Bold",
+    color: "#C2512A",
+    textTransform: "uppercase",
+    letterSpacing: 1,
+  },
+  assumptionsNote: {
+    fontSize: 9.5,
+    fontFamily: "Helvetica-Bold",
+    color: "#2A2724",
+    marginTop: 3,
+    marginBottom: 4,
+  },
+  closingNotice: {
+    fontSize: 11,
+    fontFamily: "Helvetica-Bold",
+    color: "#1A1816",
+    textAlign: "center",
+    marginTop: 14,
+  },
   footer: {
     position: "absolute",
     bottom: 30,
@@ -166,7 +217,7 @@ export default function EstimatePDF({ customer, answers, estimate, breakdown, re
         </View>
 
         {/* Customer & property */}
-        <Text style={styles.sectionTitle}>Prepared For</Text>
+        <Text style={styles.sectionTitle} minPresenceAhead={60}>Prepared For</Text>
         <View style={styles.row}>
           <Text style={styles.rowLabel}>Name</Text>
           <Text style={styles.rowValue}>{customer.name}</Text>
@@ -188,6 +239,11 @@ export default function EstimatePDF({ customer, answers, estimate, breakdown, re
           </Text>
         </View>
 
+        {/* Guide price notice — impossible to miss, directly under the range */}
+        <View style={styles.guideNotice} wrap={false}>
+          <Text style={styles.guideNoticeText}>{GUIDE_NOTICE}</Text>
+        </View>
+
         {answers.asbestosRedirect && (
           <Text style={styles.howToUseText}>{ASBESTOS_RESTORE_MESSAGE}</Text>
         )}
@@ -195,17 +251,21 @@ export default function EstimatePDF({ customer, answers, estimate, breakdown, re
           <Text style={styles.howToUseText}>{SLATE_PAINT_MESSAGE}</Text>
         )}
 
-        {/* Job details used */}
-        <Text style={styles.sectionTitle}>Details Used For This Estimate</Text>
-        {breakdown.detailRows.map((row) => (
-          <View style={styles.row} key={row.label}>
-            <Text style={styles.rowLabel}>{row.label}</Text>
-            <Text style={styles.rowValue}>{row.value}</Text>
-          </View>
-        ))}
+        {/* Assumptions: the customer's own answers only. Never any Google
+            Solar figure (pitch etc.): those may not be kept past 30 days. */}
+        <View style={styles.assumptionsBox} wrap={false}>
+          <Text style={styles.assumptionsTitle}>{ASSUMPTIONS_TITLE}</Text>
+          <Text style={styles.assumptionsNote}>{ASSUMPTIONS_NOTE}</Text>
+          {breakdown.detailRows.map((row) => (
+            <View style={styles.row} key={row.label}>
+              <Text style={styles.rowLabel}>{row.label}</Text>
+              <Text style={styles.rowValue}>{row.value}</Text>
+            </View>
+          ))}
+        </View>
 
         {/* Cost breakdown */}
-        <Text style={styles.sectionTitle}>Estimated Cost Breakdown</Text>
+        <Text style={styles.sectionTitle} minPresenceAhead={60}>Estimated Cost Breakdown</Text>
 
         {breakdown.isSimpleJob ? (
           <>
@@ -259,7 +319,7 @@ export default function EstimatePDF({ customer, answers, estimate, breakdown, re
         {/* What's included */}
         {included.length > 0 && (
           <>
-            <Text style={styles.sectionTitle}>What&apos;s Typically Included</Text>
+            <Text style={styles.sectionTitle} minPresenceAhead={60}>What&apos;s Typically Included</Text>
             {included.map((item) => (
               <View style={styles.bulletRow} key={item}>
                 <Text style={styles.bulletDot}>•</Text>
@@ -270,7 +330,7 @@ export default function EstimatePDF({ customer, answers, estimate, breakdown, re
         )}
 
         {/* How To Use This Estimate */}
-        <Text style={styles.sectionTitle}>How To Use This Estimate</Text>
+        <Text style={styles.sectionTitle} minPresenceAhead={60}>How To Use This Estimate</Text>
         <Text style={styles.howToUseText}>
           This figure is based entirely on what you told us about your roof — the size, the
           material, the shape, and the job you need done. It&apos;s a genuine, calculated
@@ -294,6 +354,11 @@ export default function EstimatePDF({ customer, answers, estimate, breakdown, re
           </Text>
           <Text style={styles.ctaPhone}>{PHONE_DISPLAY}</Text>
         </View>
+
+        {/* Repeated at the end, so it's on the last page too */}
+        <Text style={styles.closingNotice} wrap={false}>
+          {GUIDE_NOTICE_SHORT}
+        </Text>
 
         {/* Footer */}
         <Text style={styles.footer}>

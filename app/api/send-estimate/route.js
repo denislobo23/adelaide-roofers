@@ -49,6 +49,7 @@ import { estimateCost, normaliseAnswers, RANGE_LABEL } from "@/lib/pricing";
 import { sendLeadEmail } from "@/lib/sendLeadEmail";
 import { site } from "@/data/config";
 import { PHONE_DISPLAY } from "@/lib/siteConfig";
+import { customerSmsText } from "@/lib/guideNotice";
 import { tidyAddress } from "@/lib/formatAddress";
 
 function generateRefNumber() {
@@ -219,7 +220,7 @@ export async function POST(request) {
       try {
         smsResult = await sendSms({
           to: customer.mobile,
-          message: `Hi ${firstName}, here's your Adelaide Roofers estimate for ${answers.address}: ${shortUrl} Questions? Call ${PHONE_DISPLAY}.`,
+          message: customerSmsText({ firstName, address: answers.address, shortUrl, phone: PHONE_DISPLAY }),
         });
       } catch (smsErr) {
         console.error("Customer SMS threw:", smsErr);

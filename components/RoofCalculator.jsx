@@ -15,6 +15,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { normaliseAnswers, liveRange, ASBESTOS_RESTORE_MESSAGE, SLATE_PAINT_MESSAGE, RANGE_LABEL } from "@/lib/pricing";
+import { GUIDE_NOTICE } from "@/lib/guideNotice";
 import { suburbFromAddress, tidyAddress } from "@/lib/formatAddress";
 import AddressSearch from "@/components/AddressSearch";
 import { satelliteEmbedSrc } from "@/lib/satelliteEmbed";
@@ -250,6 +251,11 @@ function LivePrice({ form, locked }) {
       <p className="mt-2 text-xs text-ink/55">
         {done ? RANGE_LABEL : "Narrows as you answer. " + RANGE_LABEL + "."}
       </p>
+      {range.answered > 0 && (
+        <p data-guide-notice className="mt-3 rounded-lg border-2 border-ink bg-[#FFF1B8] px-3 py-2.5 text-xs font-extrabold leading-snug text-ink">
+          {GUIDE_NOTICE}
+        </p>
+      )}
     </div>
   );
 }
