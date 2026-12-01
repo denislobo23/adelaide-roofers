@@ -12,21 +12,31 @@ import EbookCaptureForm from "@/components/EbookCaptureForm";
 import HeroCalculatorMini from "@/components/HeroCalculatorMini";
 import { SuburbSchema, BreadcrumbSchema } from "@/components/SchemaMarkup";
 import { servicePages } from "@/data/services-data";
-import localContent from "@/data/suburbContentBatch1.json";
+import batch1 from "@/data/suburbContentBatch1.json";
+import batch2 from "@/data/suburbContentBatch2.json";
 
-// New local content for some suburbs (data/suburbContentBatch1.json). Where
+// New local content for some suburbs (data/suburbContentBatch*.json). Where
 // it exists it replaces the old local section text, service cards and FAQs.
 // Its "sources" field is for checking only and is never displayed.
-const LOCAL = localContent.suburbs;
+const LOCAL = { ...batch1.suburbs, ...batch2.suburbs };
 
-// Service pages the old service cards covered, as plain links.
+// Service pages the old service cards covered, as plain links. A card can
+// point to more than one page ("Tile-to-Colorbond re-roofing"); any other
+// repair card points to Roof Repairs.
+const CARD_SERVICES = [
+  [/restoration/i, "roof-restoration"],
+  [/re-?point|re-?bed/i, "ridge-capping"],
+  [/leak/i, "roof-leak-repair"],
+  [/colorbond/i, "colorbond-roofing"],
+  [/re-?roof|replacement/i, "roof-replacement"],
+  [/gutter/i, "gutter-repairs"],
+];
 function cardServiceLinks(cards) {
-  const slugs = cards.map((c) =>
-    /restoration/i.test(c.title) ? "roof-restoration"
-      : /re-?point|re-?bed/i.test(c.title) ? "ridge-capping"
-      : /leak/i.test(c.title) ? "roof-leak-repair"
-      : "roof-repairs"
-  );
+  const slugs = cards.flatMap((c) => {
+    const hits = CARD_SERVICES.filter(([re]) => re.test(c.title)).map(([, sl]) => sl);
+    if (!hits.length || (/repair/i.test(c.title) && !/leak/i.test(c.title))) hits.push("roof-repairs");
+    return hits;
+  });
   return [...new Set(slugs)].filter((sl) => servicePages[sl]);
 }
 

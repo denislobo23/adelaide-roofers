@@ -1,0 +1,264 @@
+{
+  "_readme": "Batch 2 unique local content for 7 Adelaide Roofers suburb pages (all on Google's rejected list). Section order on each page: atAGlance box, heading, localIntro paragraphs (local story, what it means for the roof, local conditions), faqs, then the existing nearby-suburbs block. Use the text exactly as written. Do not add or change facts. sources are for spot-checking only, not for display.",
+  "suburbs": {
+    "salisbury": {
+      "region": "northern-suburbs",
+      "heading": "Roofing in Salisbury: a historic town grown by the Housing Trust",
+      "atAGlance": [
+        {"label": "Council", "value": "City of Salisbury"},
+        {"label": "Distance from CBD", "value": "About 20 km north, on the Little Para River"},
+        {"label": "Postcode", "value": "5108"},
+        {"label": "Established", "value": "1843"},
+        {"label": "Transport", "value": "Gawler railway line, Main North Road, Port Wakefield Road"}
+      ],
+      "localIntro": [
+        "Salisbury sits on the Little Para River about 20 km north of the Adelaide CBD, and it is one of the older towns in South Australia. John Harvey bought land along the river in 1847 to lay out a township, and the suburb is now the service centre for the City of Salisbury, with Main North Road, Port Wakefield Road and the Gawler railway line running through the council area.",
+        "The area changed from 1949, when the first South Australian Housing Trust estate was built at Salisbury North, and steady growth followed through the 1950s. The Trust built a large number of homes across the city in the 1950s, 60s and 70s, and the most recent growth has been at Mawson Lakes. A Salisbury street can therefore mix older township buildings, mid-century Housing Trust homes and newer builds.",
+        "For roofs, that spread of ages matters. A home from the 1950s to 1970s that has never had its roof replaced is now 50 to 75 years old, and the usual faults are worn tile bedding and pointing, cracked or slipped tiles, rusting gutters and tired flashings. Where a roof was replaced years ago, poor flashing work from that job is just as likely to be the cause of a leak."
+      ],
+      "faqs": [
+        {
+          "q": "My Salisbury home is a former Housing Trust house. Is the roof likely to be original?",
+          "a": "Quite possibly. Homes built from the 1950s to the 1970s are now between 50 and 75 years old, so an unreplaced roof is well past normal life. Ask the roofer to check tile condition, ridge bedding, valleys and gutters. Older materials can contain asbestos, so don't drill, cut or pressure-wash anything suspect until it has been identified."
+        },
+        {
+          "q": "What should I check on the roof of a newer home in the Mawson Lakes area?",
+          "a": "Medium-density homes tend to have more roof edges, box gutters and wall junctions, which is where leaks usually start if the flashing was poorly done. Have those details checked first, and make sure gutters and downpipes are clear."
+        },
+        {
+          "q": "How often should an older Salisbury roof be inspected?",
+          "a": "Every year or two is sensible for an older roof, and after any major storm. Catching a slipped tile or a failing ridge cap early is much cheaper than repairing the water damage it causes."
+        }
+      ],
+      "sources": [
+        "https://www.salisbury.sa.gov.au/Learn/Libraries/Local_and_Family_History/Historical_Events",
+        "https://data.environment.sa.gov.au/Content/heritage-surveys/2-Salisbury-Heritage-Survey-1991.pdf",
+        "https://profile.id.com.au/aphn/about?WebID=220",
+        "https://forecast.id.com.au/salisbury/drivers-of-population-change",
+        "https://EN.wikipedia.com/wiki/Salisbury,_South_Australia"
+      ]
+    },
+    "marion": {
+      "region": "southern-suburbs",
+      "heading": "Roofing in Marion: a post-war building boom on old market-garden land",
+      "atAGlance": [
+        {"label": "Council", "value": "City of Marion"},
+        {"label": "Distance from CBD", "value": "About 10 km south-west"},
+        {"label": "Postcode", "value": "5043"},
+        {"label": "Established", "value": "1838"},
+        {"label": "Boundaries", "value": "Oaklands Road, Marion Road, Sturt Road"}
+      ],
+      "localIntro": [
+        "Marion is about 10 km south-west of the Adelaide CBD, in the City of Marion. It was settled early, with the suburb dating from 1838, and for generations it was horticultural land growing vegetables, stone fruits, almonds and grapes.",
+        "The post-war years changed it completely. The population of the council area grew from about 11,000 in 1947 to about 66,000 by 1966, and the South Australian Housing Trust bought horticultural land to build housing estates. Westfield Marion, in neighbouring Oaklands Park, opened in 1968. A lot of the housing in and around Marion comes from that boom.",
+        "Homes from the 1950s and 60s are now at or past the 60-year mark, so original roofs are common to find in poor condition: worn ridge capping and pointing, cracked or slipped tiles, rusted valleys and flashings, and gutters that have reached the end of their life. A thorough inspection of those details is usually better value than patching one leak at a time."
+      ],
+      "faqs": [
+        {
+          "q": "What does a 1950s or 60s Marion home usually need on the roof?",
+          "a": "Most often it is the details around the roof rather than the main surface: ridge capping and pointing, flashings, valleys and gutters. Tiles can last a long time, but these supporting parts tend to wear out first."
+        },
+        {
+          "q": "Is it worth replacing the gutters at the same time as the roof?",
+          "a": "Usually, yes. Access is easier while the roof work is being done, the fascia can be checked, and you avoid paying for scaffolding or labour twice. Ask for gutters and downpipes to be quoted as an option."
+        },
+        {
+          "q": "How long does a roof last in Adelaide?",
+          "a": "It depends on the material, the quality of the original work and how well it has been maintained. Tiles and metal sheets can last for decades, but bedding, pointing, flashings and gutters often need attention long before the main surface does. An inspection will tell you where yours stands."
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Marion,_South_Australia",
+        "https://profile.id.com.au/marion/about",
+        "https://www.marion.sa.gov.au/services-we-offer/history-and-heritage/stories-of-the-sturt-river/1950-to-1960s-the-growth-of-marion",
+        "https://en.wikipedia.org/wiki/Westfield_Marion",
+        "https://www.smartpropertyinvestment.com.au/data/sa/5043/marion"
+      ]
+    },
+    "glenelg": {
+      "region": "western-suburbs",
+      "heading": "Roofing in Glenelg: seaside homes with a long history",
+      "atAGlance": [
+        {"label": "Council", "value": "City of Holdfast Bay"},
+        {"label": "Setting", "value": "Beachside suburb on Holdfast Bay, Gulf St Vincent"},
+        {"label": "First European settlers", "value": "1836"},
+        {"label": "Heritage", "value": "Seafield Tower is State Heritage-listed"},
+        {"label": "Landmark", "value": "Glenelg Town Hall, 1877"}
+      ],
+      "localIntro": [
+        "Glenelg is Adelaide's beachside suburb on Holdfast Bay, in Gulf St Vincent, and it is where the first European settlers arrived in 1836. The City of Holdfast Bay was formed in 1997 when the councils of Glenelg and Brighton merged.",
+        "By the mid-1880s the sand dunes along the Esplanade had given way to summer houses built for prominent and wealthy South Australians, and the suburb still has a strong heritage character. State Heritage-listed Seafield Tower is on South Esplanade, and Glenelg Town Hall dates from 1877. In neighbouring Glenelg East, planning rules include heritage conservation zones covering Victorian, Federation and inter-war homes, which shows how much older housing is protected around here.",
+        "For roofing, that means two things. Older homes and buildings often need materials and details matched carefully, and some may be subject to heritage rules. And because it is right on the coast, metal roofing, fixings, flashings and gutters can corrode faster than they would inland, so condition checks matter more."
+      ],
+      "faqs": [
+        {
+          "q": "Are older homes near the Esplanade subject to heritage rules when I change the roof?",
+          "a": "Some are. Glenelg has State Heritage-listed buildings and the council area has heritage conservation zones. If your home is listed or in a conservation area, check with the City of Holdfast Bay before changing the material, colour or profile of a visible roof."
+        },
+        {
+          "q": "What are common roof problems on older Glenelg homes?",
+          "a": "Worn ridge capping and pointing, rusted flashings and valleys, failed gutters, and corrosion of metal sheeting or fixings are the usual ones. Re-roofing an older home can also uncover rotten battens or old sarking that need replacing."
+        },
+        {
+          "q": "Which roofing materials suit a seaside home?",
+          "a": "Tiles generally cope well with coastal air. Metal roofs need a coating suitable for coastal exposure, along with corrosion-resistant fixings and flashings. Ask any roofer what they would use for a home this close to the sea."
+        }
+      ],
+      "sources": [
+        "https://www.wikiwand.com/en/Glenelg,_South_Australia",
+        "https://www.holdfast.sa.gov.au/discover-our-place/history/our-history",
+        "https://holdfast.sa.gov.au/discover/history/historical-places/p2",
+        "https://www.holdfast.sa.gov.au/discover/history/historical-places",
+        "https://www.holdfast.sa.gov.au/assets/general-downloads/Discover/Historic-Walk-Glenelg-DL.pdf",
+        "https://Www.Wikipedia.org/wiki/Glenelg_East"
+      ]
+    },
+    "port-adelaide": {
+      "region": "western-suburbs",
+      "heading": "Roofing in Port Adelaide: colonial buildings and a State Heritage Area",
+      "atAGlance": [
+        {"label": "Council", "value": "City of Port Adelaide Enfield"},
+        {"label": "Heritage", "value": "South Australia's first State Heritage Area, declared 29 April 1982"},
+        {"label": "Port opened", "value": "14 October 1840"},
+        {"label": "Railway", "value": "Steam railway to Adelaide opened 1856"}
+      ],
+      "localIntro": [
+        "Port Adelaide is South Australia's historic port. The New Port was officially opened by Governor George Gawler on 14 October 1840, and a government-owned railway between the Port and Adelaide opened in 1856 as the state's first steam-powered service.",
+        "Its historic core is the Port Adelaide State Heritage Area, declared on 29 April 1982, which was South Australia's first. It holds the state's most substantial and continuous group of colonial buildings. The heritage area is only a small part of the wider district, and the State Government has been preparing a heritage standard to guide work on properties inside it. The planning code also has historic area overlays that can apply to parts of the council area.",
+        "That history shapes roof work here. Older buildings often have parapets, box gutters, old flashings and traditional materials, and matching the original look can matter as much as stopping the leak. Check what rules apply to your property before you choose materials, and be aware that the Port River location means some roofing and gutters are exposed to sea air."
+      ],
+      "faqs": [
+        {
+          "q": "Do I need approval to re-roof a building in the Port Adelaide State Heritage Area?",
+          "a": "Usually, yes, or at least advice. Work inside the heritage area is guided by the heritage standard and the planning code, and changes that affect how a building looks are the most likely to need approval. Check with the council and Heritage SA before you commit to a quote."
+        },
+        {
+          "q": "What are common roof problems on old Port Adelaide buildings?",
+          "a": "Failed box gutters and parapet flashings are the classic ones, along with rusted old iron sheeting, worn ridge capping and timber that has been damaged by long-term leaks. Because the details are intricate, a roofer who has worked on older buildings is worth looking for."
+        },
+        {
+          "q": "How do I find a roofer who is suited to an older building?",
+          "a": "Ask whether they have worked on buildings of a similar age, how they would match the existing profile and materials, and what they would do about hidden damage once the roof is opened up. Ask to see examples of that kind of work."
+        }
+      ],
+      "sources": [
+        "https://cdn.environment.sa.gov.au/environment/docs/her-fact-portadelaideshafactsheet.pdf",
+        "https://www.environment.sa.gov.au/topics/heritage/state-heritage-areas/port-adelaide",
+        "https://yoursay.sa.gov.au/heritage-standard-port-adelaide",
+        "https://plan.sa.gov.au/__data/assets/pdf_file/0015/613311/Historic_Area_Statements_and_Character_Area_Statements_-_Phase_3_-_City_of_Port_Adelaide_Enfield.pdf",
+        "https://yoursaysa.engagementhq.com/heritage-standard-port-adelaide/faqs"
+      ]
+    },
+    "elizabeth": {
+      "region": "northern-suburbs",
+      "heading": "Roofing in Elizabeth: a planned town now around 70 years old",
+      "atAGlance": [
+        {"label": "Council", "value": "City of Playford"},
+        {"label": "Distance from CBD", "value": "About 24 km north"},
+        {"label": "Postcode", "value": "5112"},
+        {"label": "Established", "value": "16 November 1955"},
+        {"label": "Named after", "value": "Queen Elizabeth II"}
+      ],
+      "localIntro": [
+        "Elizabeth is an outer northern suburb about 24 km from the Adelaide CBD, in the City of Playford. It began as a planned satellite town. The South Australian Housing Trust bought about 1,200 hectares of rural land, and Sir Thomas Playford, then the Premier, inaugurated the town on 16 November 1955. It was named after Queen Elizabeth II.",
+        "The Trust built around a thousand homes a year as it worked toward a population of 25,000, and the first tenants moved into a house on Bubner Street in Elizabeth South in November 1955. Elizabeth's housing is therefore overwhelmingly mid-century, and the earliest homes are now around 70 years old.",
+        "At that age, original roofs have usually done their job. The common problems are worn tile bedding and pointing, cracked or slipped tiles, rusted gutters and flashings, and leaks where past repairs were done poorly. Many of the homes are also old enough that materials around the eaves or roof could contain asbestos, so suspect material should be left alone and checked first."
+      ],
+      "faqs": [
+        {
+          "q": "My Elizabeth home was built in the 1950s or 60s. Should I expect roof trouble?",
+          "a": "If the roof has never been replaced, expect to find wear. Tiles or sheets may still be serviceable, but ridge pointing, flashings, valleys and gutters are likely to need attention. An inspection will separate the repairs worth doing from the signs the roof is near the end of its life."
+        },
+        {
+          "q": "What gets worn out first on a mid-century roof?",
+          "a": "Usually the parts that hold the roof together rather than the main surface: the mortar bedding under the ridge capping, the flashings around chimneys and walls, the valleys, and the gutters. Fixing these early often delays a full replacement by years."
+        },
+        {
+          "q": "I rent a public-housing home in Elizabeth and the roof is leaking. What should I do?",
+          "a": "Roof repairs on rented public housing are normally arranged by the landlord, so report the leak to them in writing rather than hiring a roofer yourself. Take photos and keep a record of when you reported it."
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Elizabeth,_South_Australia",
+        "https://wikipedia.com/wiki/Elizabeth,_South_Australia",
+        "https://www.samemory.sa.gov.au/site/page.cfm?c=3556",
+        "https://www.samemory.sa.gov.au/site/page.cfm?c=3558",
+        "https://en.wikipedia.com/wiki/City_of_Playford"
+      ]
+    },
+    "modbury": {
+      "region": "northern-suburbs",
+      "heading": "Roofing in Modbury: a busy centre with homes of many ages",
+      "atAGlance": [
+        {"label": "Council", "value": "City of Tea Tree Gully"},
+        {"label": "Postcode", "value": "5092"},
+        {"label": "Established", "value": "1857"},
+        {"label": "Named", "value": "1840, after a town in Devon"},
+        {"label": "Landmarks", "value": "Tea Tree Plaza, Modbury Hospital, end of the O-Bahn"}
+      ],
+      "localIntro": [
+        "Modbury is the main business district of the City of Tea Tree Gully, in Adelaide's north-east. It sits at the end of the O-Bahn busway, with Tea Tree Plaza, Modbury Hospital and the council chambers all in the suburb. R. S. Kelly named it on 1 September 1840 after his home town in Devon, and the suburb is recorded as established in 1857.",
+        "The wider council area is described as nearing the end of large-scale residential land release and is now an established area. Within Modbury, planning records show land being divided into two or three lots, so older family homes sit alongside newer homes built on subdivided blocks.",
+        "That mix means very different roofs on neighbouring properties. Older homes are more likely to need work on ridge capping, pointing, flashings and gutters, while newer homes on divided blocks have shorter eaves and shared or close boundaries, where leaks usually trace back to flashing details, box gutters or loose fixings."
+      ],
+      "faqs": [
+        {
+          "q": "My Modbury property has a newer home on part of the block. What should I know about the roof?",
+          "a": "Newer homes on divided blocks tend to have simpler, lighter roofs, but with tighter access and closer boundaries. Check flashings and box gutters first, and tell the roofer about boundary access before you get a quote."
+        },
+        {
+          "q": "What is the difference between a roof restoration and a replacement?",
+          "a": "A restoration repairs and renews the existing roof, for example re-bedding and re-pointing ridge capping, replacing broken tiles, cleaning and re-coating. A replacement removes the old surface and installs a new one. Restoration suits a roof whose main surface is still sound. Replacement suits one that is worn out across the board."
+        },
+        {
+          "q": "What does a roof inspection cover?",
+          "a": "A good inspection looks at the roof surface, ridge capping, valleys, flashings and gutters, and often the roof space for stains, daylight or damp. You should get a clear list of what needs doing now and what can wait."
+        }
+      ],
+      "sources": [
+        "https://Www.wikipedia.org/wiki/Modbury,_South_Australia",
+        "https://mobileapps.wikiwand.com/en/Modbury,_South_Australia",
+        "https://wikiwand.com/EN/City_of_Tea_Tree_Gully",
+        "https://profile.id.com.au/aphn/about?WebID=230",
+        "https://www.microburbs.com.au/SA/Adelaide/City-of-Tea-Tree-Gully/Modbury/4105231"
+      ]
+    },
+    "christies-beach": {
+      "region": "southern-suburbs",
+      "heading": "Roofing in Christies Beach: a coastal suburb with mixed housing",
+      "atAGlance": [
+        {"label": "Council", "value": "City of Onkaparinga"},
+        {"label": "Postcode", "value": "5165"},
+        {"label": "Established", "value": "1925"},
+        {"label": "Setting", "value": "Seaside suburb, with views from Witton Bluff"},
+        {"label": "Main strip", "value": "Beach Road"}
+      ],
+      "localIntro": [
+        "Christies Beach is a seaside suburb in southern Adelaide, in the City of Onkaparinga, recorded as established in 1925. Its commercial strip runs the length of Beach Road and is identified as a primary coastal node in metropolitan Adelaide, and Witton Bluff gives a natural lookout over the whole suburb.",
+        "Better transport south of Adelaide brought tourists and holiday makers looking for a coastal experience, and the area later saw South Australian Housing Trust homes built too. Planning records show a steady stream of demolitions, new single-storey homes and row dwellings, so older coastal homes, mid-century housing and newer infill sit side by side.",
+        "Being on the coast matters for roofs. Salt-laden air can speed up corrosion of metal sheeting, fixings, flashings and gutters, so a roof here can show age sooner than the same roof inland. Regular inspection and rinsing, and choosing materials and fixings suited to coastal exposure, make a real difference."
+      ],
+      "faqs": [
+        {
+          "q": "How does sea air affect roofs in Christies Beach?",
+          "a": "It can make metal roofing, screws, flashings and gutters corrode faster, particularly in areas that stay damp or never get rinsed by rain. Look for rust at fixings, along edges and under eaves, and have it treated early before it spreads."
+        },
+        {
+          "q": "Is there anything I can do to help a coastal roof last longer?",
+          "a": "Keep gutters clear, rinse sheltered areas with fresh water where rain doesn't reach, and have the roof inspected every year or two. Fixing small areas of rust or a loose fixing early is far cheaper than replacing corroded sheeting."
+        },
+        {
+          "q": "Christies Beach has older homes and new infill. What does that mean for roof work?",
+          "a": "Older homes tend to need work on ridge capping, pointing, flashings and gutters, with corrosion a particular concern near the coast. Newer infill homes are more likely to have issues at box gutters, wall junctions and flashings. The right fix depends on which kind of roof you have, so start with an inspection."
+        }
+      ],
+      "sources": [
+        "https://wikiwand.com/en/articles/Christies_Beach,_South_Australia",
+        "https://en.wikipedia.org/wiki/Christies_Beach,_South_Australia",
+        "https://www.wikipedia.org/wiki/Christies_Creek",
+        "https://www.microburbs.com.au/SA/City-of-Onkaparinga/Christies-Beach/4107427",
+        "https://www.microburbs.com.au/SA/City-of-Onkaparinga/Christies-Beach/4107405"
+      ]
+    }
+  }
+}

@@ -516,11 +516,14 @@ test("nearby suburbs: 6–8 per page, same region, and every suburb linked from 
   assert.equal(Object.keys(suburbCoords).length, all.length, "every suburb has coordinates");
 });
 
-test("suburb content batch 1: complete, and each suburb exists in the right region", async () => {
+test("suburb content batches: complete, no overlap, and each suburb exists in the right region", async () => {
   const { suburbs } = await import("../data/locations.js");
   const fs = await import("node:fs");
-  const data = JSON.parse(fs.readFileSync(new URL("../data/suburbContentBatch1.json", import.meta.url), "utf8")).suburbs;
-  assert.deepEqual(Object.keys(data).sort(), ["campbelltown", "findon", "flagstaff-hill", "happy-valley", "payneham", "reynella", "seaton"]);
+  const read = (n) => JSON.parse(fs.readFileSync(new URL(`../data/suburbContentBatch${n}.json`, import.meta.url), "utf8")).suburbs;
+  const b1 = read(1), b2 = read(2);
+  assert.deepEqual(Object.keys(b1).sort(), ["campbelltown", "findon", "flagstaff-hill", "happy-valley", "payneham", "reynella", "seaton"]);
+  assert.deepEqual(Object.keys(b2).sort(), ["christies-beach", "elizabeth", "glenelg", "marion", "modbury", "port-adelaide", "salisbury"]);
+  const data = { ...b1, ...b2 };
   for (const [slug, c] of Object.entries(data)) {
     assert.ok(suburbs[slug]?.ready, `${slug} missing`);
     assert.equal(c.region, suburbs[slug].region, `${slug} region`);
