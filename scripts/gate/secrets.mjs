@@ -8,9 +8,9 @@
 //    Resend, private keys, ...);
 //  - adds a line containing the value of any key in .env.local, or of
 //    SMOKE_TEST_TOKEN (from the environment or from the private file below);
-//  - adds a line with an Australian mobile number in any format (0412 345
-//    678, +61 412 345 678, 61412345678, ...), other than the dummy test
-//    number 0400 000 000. This covers the owner's private mobile without
+//  - adds a line with an Australian mobile number in any format (spaces,
+//    dashes, brackets, 04.. or +61 4..), other than the all-zeros dummy
+//    test number. This covers the owner's private mobile without
 //    the number itself ever being written in this repository.
 // Optional private file, outside the repo: ~/.adelaide-roofers/secrets.env
 // (KEY=value lines, e.g. SMOKE_TEST_TOKEN=...); every value in it is
