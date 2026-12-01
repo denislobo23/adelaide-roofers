@@ -68,3 +68,20 @@ export async function launchBrowser(port = 9411) {
 export const ADDRESS_INPUT = `document.querySelector('input[placeholder="Start typing your address"]')`;
 export const SUGGESTION_LIST = `${ADDRESS_INPUT}?.parentElement.querySelector("div.absolute")`;
 export const button = (re) => `[...document.querySelectorAll("button")].find((b) => ${re}.test(b.innerText) && !b.disabled)`;
+
+// Types into the address box once the page is ready. A box that hasn't
+// finished starting up ignores typing, so if nothing happens (no list, no
+// message) it clears the box and types again once.
+export async function typeAddress({ send, evaluate, until }, text) {
+  await until(`document.readyState === "complete"`, 20000);
+  await sleep(1200);
+  const reacted = `${SUGGESTION_LIST}?.querySelectorAll("button").length > 0 || !!document.querySelector('[role=status]')`;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await evaluate(`(() => { const i = ${ADDRESS_INPUT}; i.focus(); i.select(); })()`);
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
+    await send("Input.insertText", { text });
+    if (await until(reacted, attempt ? 25000 : 12000)) return true;
+  }
+  return false;
+}

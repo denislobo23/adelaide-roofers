@@ -14,7 +14,7 @@
 //   "fallback" the direct lookup is made to fail, so our server route must
 //              answer instead
 
-import { launchBrowser, sleep, ADDRESS_INPUT, SUGGESTION_LIST, button } from "./browser.mjs";
+import { launchBrowser, sleep, typeAddress, ADDRESS_INPUT, SUGGESTION_LIST, button } from "./browser.mjs";
 import { STUB_PLACE } from "./stubs.mjs";
 import { pdfText, squash } from "./pdftext.mjs";
 import { GateFailure } from "./report.mjs";
@@ -88,10 +88,8 @@ export async function runJourney(browser, job, opts) {
     // 1. Address
     await send("Page.navigate", { url: `${base}/calculator?notrack=1` });
     if (!(await until(`!!${ADDRESS_INPUT}`, 20000))) fail("the calculator page did not load", "Open /calculator in a browser and look for an error.");
-    await sleep(600);
-    await evaluate(`${ADDRESS_INPUT}.focus()`);
-    await send("Input.insertText", { text: addressText });
-    const listed = await until(`${SUGGESTION_LIST}?.querySelectorAll("button").length > 0`, 20000);
+    await typeAddress(browser, addressText);
+    const listed = await until(`${SUGGESTION_LIST}?.querySelectorAll("button").length > 0`, 5000);
     if (!listed) {
       const msg = await evaluate(`document.querySelector('[role=status]')?.innerText || "nothing"`);
       fail(`no address suggestions appeared for "${addressText}" (the box says: ${msg})`,

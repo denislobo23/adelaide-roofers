@@ -13,7 +13,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { check, heading, seconds, GateFailure } from "./gate/report.mjs";
-import { launchBrowser, sleep, ADDRESS_INPUT, SUGGESTION_LIST, button } from "./gate/browser.mjs";
+import { launchBrowser, sleep, typeAddress, ADDRESS_INPUT, SUGGESTION_LIST, button } from "./gate/browser.mjs";
 import { PRIVATE_FILE } from "./gate/secrets.mjs";
 import { PHONE_DISPLAY, PHONE_HREF } from "../lib/siteConfig.js";
 import { GUIDE_NOTICE_SMS } from "../lib/guideNotice.js";
@@ -54,10 +54,8 @@ async function main() {
       const { send, evaluate, until } = browser;
       await send("Page.navigate", { url: `${SITE}/calculator?notrack=1` });
       if (!(await until(`!!${ADDRESS_INPUT}`, 20000))) fail("the calculator page did not load", "Open /calculator on the live site and look for an error.");
-      await sleep(800);
-      await evaluate(`${ADDRESS_INPUT}.focus()`);
-      await send("Input.insertText", { text: HOUSE });
-      if (!(await until(`${SUGGESTION_LIST}?.querySelectorAll("button").length > 0`, 25000))) {
+      await typeAddress(browser, HOUSE);
+      if (!(await until(`${SUGGESTION_LIST}?.querySelectorAll("button").length > 0`, 5000))) {
         const msg = await evaluate(`document.querySelector('[role=status]')?.innerText || "nothing"`);
         fail(`no suggestions for "${HOUSE}" (the box says: ${msg})`, "Customers can't pick their address: check Nominatim (operations.osmfoundation.org) and the Vercel logs for /api/address/suggest.");
       }
