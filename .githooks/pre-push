@@ -1,0 +1,15 @@
+#!/bin/sh
+# Runs the full pre-deploy check before anything is pushed (and so before
+# Vercel deploys it). Blocks the push if any check fails.
+# Emergency only: git push --no-verify   (skips this check)
+echo "Pre-push: running npm run predeploy (takes a few minutes)."
+echo "Emergency only: git push --no-verify skips this check."
+npm run predeploy
+status=$?
+if [ $status -ne 0 ]; then
+  echo ""
+  echo "PUSH BLOCKED: npm run predeploy failed (see above). Nothing was pushed."
+  echo "Emergency only (site down, fix can't wait): git push --no-verify"
+  exit 1
+fi
+exit 0

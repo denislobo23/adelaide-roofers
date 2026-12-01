@@ -230,6 +230,10 @@ export async function POST(request) {
         problems.push(`The text to the customer failed (${smsResult.reason}). Estimate link: ${publicUrl}`);
       }
     }
+    if (smoke.active && smoke.valid) {
+      // Smoke test: the text the customer would have got (not sent).
+      checks.smsPreview = customerSmsText({ firstName: customer.name.split(" ")[0], address: answers.address, shortUrl, phone: PHONE_DISPLAY });
+    }
     checks.customerSms = smoke.active
       ? "skipped (smoke test)"
       : smsResult.success

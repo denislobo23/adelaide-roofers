@@ -637,3 +637,30 @@ test("address box: direct Nominatim lookup (SA only) with the server route as fa
   assert.ok(src.indexOf("directLookup(query, signal)") < src.indexOf("serverLookup(query, signal)"), "direct first, then fallback");
   assert.match(src, /parseResults\(await res\.json\(\)\)/, "SA filter + exact flag applied to direct results");
 });
+
+test("predeploy secrets scan: keys, secret values, mobiles in any format, env files, private folder", async () => {
+  const { scanDiff } = await import("./gate/secrets.mjs");
+  const diff = (file, line) => `+++ b/${file}\n@@ -0,0 +1 @@\n+${line}\n`;
+  const scan = (file, line, values = []) => scanDiff(diff(file, line), values);
+  // Built from pieces so this file never contains a real-looking number or key.
+  const mob = ["04" + "12 345 678", "04" + "12345678", "+61 4" + "12 345 678", "614" + "12345678", "(04" + "12) 345-678"];
+  for (const m of mob) assert.equal(scan("a.js", `call ${m} now`).length, 1, m);
+  assert.deepEqual(scan("a.js", "mobile: '04" + "00000000'"), [], "dummy test number allowed");
+  assert.deepEqual(scan("a.js", "phone 08 7110 5092"), [], "landline is fine");
+  assert.match(scan("a.js", `k = "AIza${"x".repeat(35)}"`)[0], /Google API key/);
+  assert.match(scan("a.js", "eyJ" + "a".repeat(12) + ".eyJ" + "b".repeat(12) + "." + "c".repeat(12))[0], /JWT/);
+  const secret = "s3cr3t-" + "v".repeat(20);
+  assert.match(scan("a.js", `x ${secret} y`, [{ name: "SMOKE_TEST_TOKEN", value: secret }])[0], /value of SMOKE_TEST_TOKEN/);
+  assert.ok(!scan("a.js", `x ${secret} y`, [{ name: "SMOKE_TEST_TOKEN", value: secret }])[0].includes(secret), "never prints the value");
+  assert.match(scan(".env.local", "A=1")[0], /env file/);
+  assert.deepEqual(scan(".env.example", "A="), []);
+  assert.match(scan("Finding a partner/notes.md", "hi")[0], /Finding a partner/);
+});
+
+test("predeploy stand-ins: only local URLs, never on Vercel", async () => {
+  const { stubBase } = await import("../lib/testStubs.js");
+  assert.equal(stubBase({}), "");
+  assert.equal(stubBase({ PREDEPLOY_STUBS: "http://127.0.0.1:3199" }), "http://127.0.0.1:3199");
+  assert.equal(stubBase({ PREDEPLOY_STUBS: "http://127.0.0.1:3199", VERCEL: "1" }), "");
+  assert.equal(stubBase({ PREDEPLOY_STUBS: "https://evil.example.com" }), "");
+});
