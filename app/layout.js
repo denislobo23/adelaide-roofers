@@ -1,7 +1,7 @@
 // app/layout.js
 import "./globals.css";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import Analytics from "@/components/Analytics";
 import SiteChrome from "@/components/SiteChrome";
 import { OrganizationSchema } from "@/components/SchemaMarkup";
 import { site } from "@/data/config";
@@ -50,7 +50,7 @@ export default function RootLayout({ children }) {
         <SiteChrome>{children}</SiteChrome>
       </body>
       {process.env.NEXT_PUBLIC_GA_ID && (
-        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
+        <Analytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
       )}
     </html>
   );

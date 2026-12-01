@@ -16,7 +16,7 @@ import { rankSuggestions } from "../lib/rankSuggestions.js";
 import { roofFromInsights, shapeFromSegments, distanceM } from "../lib/roofFromSolar.js";
 import { takeSolarCall, dailyLimit } from "../lib/solarBudget.js";
 import { solarEnabled } from "../lib/solar.js";
-import { satelliteEmbedSrc } from "../lib/satelliteEmbed.js";
+import { satelliteEmbedSrc, areaMapEmbedSrc } from "../lib/satelliteEmbed.js";
 
 const METALS = ["colorbond", "galvanised", "zincalume"];
 const TILES = ["concreteTile", "terracotta", "notSure"];
@@ -476,4 +476,17 @@ test("satellite map: official Maps Embed API with a key, keyless embed without",
   assert.equal(satelliteEmbedSrc(null, 138.6, "k"), null);
   assert.equal(satelliteEmbedSrc(-34.9, undefined, "k"), null);
   assert.equal(satelliteEmbedSrc("x", 138.6, "k"), null);
+});
+
+test("area maps: directions between two suburbs with a key, keyless 'A to B' embed without", () => {
+  const u = new URL(areaMapEmbedSrc("Salisbury", "Golden Grove", "test-key"));
+  assert.equal(u.origin + u.pathname, "https://www.google.com/maps/embed/v1/directions");
+  assert.equal(u.searchParams.get("key"), "test-key");
+  assert.equal(u.searchParams.get("origin"), "Salisbury, South Australia");
+  assert.equal(u.searchParams.get("destination"), "Golden Grove, South Australia");
+  assert.equal(u.searchParams.get("maptype"), "roadmap");
+  assert.equal(
+    areaMapEmbedSrc("Salisbury", "Golden Grove", ""),
+    "https://maps.google.com/maps?q=Salisbury%20to%20Golden%20Grove%2C%20South%20Australia&z=11&output=embed"
+  );
 });

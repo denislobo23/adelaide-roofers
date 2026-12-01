@@ -18,6 +18,7 @@ import { normaliseAnswers, liveRange, ASBESTOS_RESTORE_MESSAGE, SLATE_PAINT_MESS
 import { suburbFromAddress, tidyAddress } from "@/lib/formatAddress";
 import AddressSearch from "@/components/AddressSearch";
 import { satelliteEmbedSrc } from "@/lib/satelliteEmbed";
+import { track } from "@/lib/analytics";
 import TrustStrip from "@/components/TrustStrip";
 
 // Simple line icons (24×24, stroke = currentColor) for the job-type cards.
@@ -289,6 +290,7 @@ export default function RoofCalculator() {
   const router = useRouter();
   const isDesktop = useIsDesktop();
   const [stepIndex, setStepIndex] = useState(0);
+  const funnelStarted = useRef(false); // calculator_start sent (GA)
   // Latest state of the address box: { text, pick, manualOk, typedSuburb }.
   const [addressBox, setAddressBox] = useState({ text: "", pick: null, manualOk: false });
   const [selectedCoords, setSelectedCoords] = useState(null);
@@ -328,6 +330,8 @@ export default function RoofCalculator() {
           setSelectedCoords({ lat: prefill.lat, lon: prefill.lon });
         }
         setStepIndex(1); // steps[0] is "address" — jump to steps[1] ("jobType")
+        // The homepage box already sent calculator_start for this visit.
+        funnelStarted.current = true;
       }
     } catch (err) {
       console.error("Failed to read hero prefill address:", err);
@@ -356,7 +360,21 @@ export default function RoofCalculator() {
   const field = STEP_FIELD[step];
   const canContinue = !field || (form[field] !== "" && form[field] !== null && form[field] !== undefined);
 
-  const next = () => setStepIndex((i) => Math.min(i + 1, steps.length - 1));
+  // GA funnel (lib/analytics.js): calculator_start on the first answer,
+  // calculator_step each time a step is completed. Step names and job type
+  // only; never the address or any other personal detail.
+  const completeStep = () => {
+    if (!funnelStarted.current) {
+      funnelStarted.current = true;
+      track("calculator_start", { calculator: "full" });
+    }
+    track("calculator_step", { step_name: step, job_type: form.jobType || "none", calculator: "full" });
+  };
+
+  const next = () => {
+    completeStep();
+    setStepIndex((i) => Math.min(i + 1, steps.length - 1));
+  };
   const back = () => setStepIndex((i) => Math.max(i - 1, 0));
   const update = (field, value) => setForm((f) => ({ ...f, [field]: value }));
 
@@ -414,6 +432,7 @@ export default function RoofCalculator() {
   const mapSrc = selectedCoords ? satelliteEmbedSrc(selectedCoords.lat, selectedCoords.lon) : null;
 
   const goToEstimatePage = () => {
+    completeStep();
     sessionStorage.setItem(
       "roofEstimateAnswers",
       JSON.stringify(normaliseAnswers({ ...form, address: tidyAddress(form.address) }))

@@ -19,6 +19,7 @@ import Image from "next/image";
 import { suburbFromAddress, tidyAddress } from "@/lib/formatAddress";
 import AddressSearch from "@/components/AddressSearch";
 import { satelliteEmbedSrc } from "@/lib/satelliteEmbed";
+import { track } from "@/lib/analytics";
 import TrustStrip from "@/components/TrustStrip";
 
 export default function HeroCalculatorMini() {
@@ -30,6 +31,11 @@ export default function HeroCalculatorMini() {
   const mapSrc = box.pick ? satelliteEmbedSrc(box.pick.lat, box.pick.lon) : null;
 
   const continueToCalculator = () => {
+    // The address is this box's only answer: the funnel starts here, and the
+    // full calculator carries on from the job-type step without a second
+    // calculator_start.
+    track("calculator_start", { calculator: "homepage_box" });
+    track("calculator_step", { step_name: "address", job_type: "none", calculator: "homepage_box" });
     sessionStorage.setItem(
       "heroPrefillAddress",
       JSON.stringify(

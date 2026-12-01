@@ -15,6 +15,7 @@ import Image from "next/image";
 import { regions } from "@/data/locations";
 import { site } from "@/data/config";
 import ContactForm from "@/components/ContactForm";
+import { areaMapEmbedSrc } from "@/lib/satelliteEmbed";
 import EbookCaptureForm from "@/components/EbookCaptureForm";
 import RidgeDivider from "@/components/RidgeDivider";
 import HeroCalculatorMini from "@/components/HeroCalculatorMini";
@@ -516,15 +517,13 @@ export default function Home() {
           </p>
           <div className="mt-10 grid gap-5 sm:grid-cols-2">
             {Object.values(regions).map((r) => {
-              const mapQuery = {
-                "northern-suburbs": "Salisbury to Golden Grove, South Australia",
-                "western-suburbs": "Port Adelaide to Glenelg, South Australia",
-                "eastern-suburbs": "Burnside to Norwood, South Australia",
-                "southern-suburbs": "Morphett Vale to Christies Beach, South Australia",
+              const [from, to] = {
+                "northern-suburbs": ["Salisbury", "Golden Grove"],
+                "western-suburbs": ["Port Adelaide", "Glenelg"],
+                "eastern-suburbs": ["Burnside", "Norwood"],
+                "southern-suburbs": ["Morphett Vale", "Christies Beach"],
               }[r.slug];
-              const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(
-                mapQuery
-              )}&z=11&output=embed`;
+              const mapSrc = areaMapEmbedSrc(from, to);
 
               return (
                 <Link

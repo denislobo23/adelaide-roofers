@@ -560,6 +560,151 @@ async function answersFromTypedAddress(c, typed) {
   return JSON.parse(await evaluate(c, `sessionStorage.getItem("roofEstimateAnswers")`));
 }
 
+// ── Google Analytics ─────────────────────────────────────────────────────
+// Smoke runs must never load GA or send events.
+async function gaOffCheck(c) {
+  const gaRequests = [];
+  const offNet = c.on((m) => {
+    if (m.method === "Network.requestWillBeSent" && /googletagmanager\.com|google-analytics\.com/.test(m.params.request.url))
+      gaRequests.push(m.params.request.url.split("?")[0]);
+  });
+  await c.send("Network.enable");
+  const problems = [];
+  for (const path of ["/", "/calculator"]) {
+    await c.send("Page.navigate", { url: `${BASE}${path}` });
+    await sleep(3500);
+    if (await evaluate(c, `!!document.querySelector('script[src*="googletagmanager"]')`)) problems.push(`GA script on ${path}`);
+    if (await evaluate(c, `typeof window.gtag === "function"`)) problems.push(`gtag defined on ${path}`);
+  }
+  await c.send("Page.navigate", { url: "about:blank" });
+  await sleep(300);
+  offNet();
+  await c.send("Network.disable");
+  if (gaRequests.length) problems.push(`${gaRequests.length} request(s) to Google Analytics`);
+  console.log(`${problems.length ? "FAIL" : "PASS"}  GA off during smoke tests: no GA script, no gtag, no GA requests` + (problems.length ? ` — ${problems.join("; ")}` : ""));
+  return !problems.length;
+}
+
+// The funnel events fire with the right names and parameters, and no
+// personal data. GA's scripts are replaced with empty ones and its
+// collection requests answered locally, so nothing reaches Google.
+async function gaFunnelCheck(c) {
+  const { errors, off } = trackErrors(c);
+  const offFetch = c.on(async (m) => {
+    if (m.method !== "Fetch.requestPaused") return;
+    const url = m.params.request.url;
+    let body = "", type = "application/javascript", code = 200;
+    if (url.includes("/api/address/")) {
+      body = JSON.stringify(MOCK_SUGGEST);
+      type = "application/json";
+    } else if (url.includes("google-analytics.com")) {
+      code = 204;
+    }
+    await c.send("Fetch.fulfillRequest", {
+      requestId: m.params.requestId,
+      responseCode: code,
+      responseHeaders: [{ name: "Content-Type", value: type }],
+      body: Buffer.from(body).toString("base64"),
+    });
+  });
+  await c.send("Fetch.enable", {
+    patterns: [{ urlPattern: "*googletagmanager.com/*" }, { urlPattern: "*google-analytics.com/*" }, { urlPattern: "*/api/address/*" }],
+  });
+  const problems = [];
+  let summary = "";
+  const until = async (expr, ms = 8000) => {
+    for (let t = 0; t < ms; t += 250) {
+      if (await evaluate(c, expr)) return true;
+      await sleep(250);
+    }
+    return false;
+  };
+  const button = (re) => `[...document.querySelectorAll("button")].find((b) => ${re}.test(b.innerText))`;
+  const click = async (re) => {
+    if (!(await until(`!!${button(re)} && !${button(re)}.disabled`))) throw new Error(`couldn't click ${re}`);
+    await evaluate(c, `${button(re)}.click()`);
+    await sleep(250);
+  };
+  const events = () =>
+    evaluate(c, `JSON.stringify((window.dataLayer || []).filter((a) => a && a[0] === "event").map((a) => [a[1], a[2] || {}]))`).then((j) => JSON.parse(j || "[]"));
+  const pickAddress = async () => {
+    const input = `document.querySelector('input[placeholder="Start typing your address"]')`;
+    if (!(await until(`!!${input}`))) throw new Error("address box not found");
+    await sleep(800);
+    await evaluate(c, `${input}.focus()`);
+    await c.send("Input.insertText", { text: ADDRESS_TYPED });
+    if (!(await until(`!!${input}.parentElement.querySelector("div.absolute button")`))) throw new Error("no suggestions");
+    await evaluate(c, `${input}.parentElement.querySelector("div.absolute button").click()`);
+  };
+  const noPersonalData = (list) => {
+    const text = JSON.stringify(list);
+    if (/Diagonal|Oaklands|287|-35\.0|138\.5/.test(text)) problems.push(`personal data in events: ${text}`);
+  };
+  try {
+    // Full calculator, all the way to the name/mobile step.
+    await c.send("Page.navigate", { url: `${BASE}/calculator?notrack=0` });
+    if (!(await until(`typeof window.gtag === "function"`))) throw new Error("GA not loaded with ?notrack=0");
+    await pickAddress();
+    await click(/That.s my roof/);
+    await click(/Roof Restoration/);
+    await click(/^Continue/);
+    await click(/Use a typical/);
+    await click(/^Continue/);
+    await click(/^Single storey$/);
+    await click(/^Continue/);
+    await click(/Concrete tile/);
+    await click(/^Continue/);
+    await click(/A roof that slopes down on all four sides/);
+    await click(/See my estimate/);
+    if (!(await until(`location.pathname === "/get-my-estimate"`))) throw new Error("estimate page not reached");
+    await until(`(window.dataLayer || []).some((a) => a && a[1] === "estimate_gate_view")`, 4000);
+    const full = await events();
+    noPersonalData(full);
+    const names = full.map(([n, p]) => (n === "calculator_step" ? `step:${p.step_name}` : n));
+    const want = ["calculator_start", "step:address", "step:jobType", "step:size", "step:storeys", "step:material", "step:complexity", "estimate_gate_view"];
+    if (JSON.stringify(names) !== JSON.stringify(want)) problems.push(`full calculator events ${JSON.stringify(names)}, expected ${JSON.stringify(want)}`);
+    const start = full.find(([n]) => n === "calculator_start");
+    if (start?.[1]?.calculator !== "full") problems.push(`calculator_start ${JSON.stringify(start)}`);
+    const lastStep = full.filter(([n]) => n === "calculator_step").pop();
+    if (lastStep?.[1]?.job_type !== "restoration") problems.push(`step job_type ${JSON.stringify(lastStep)}`);
+    if (full.some(([n]) => n === "generate_lead")) problems.push("generate_lead fired without a submit");
+    summary = `full: ${names.join(", ")}`;
+
+    // Homepage box hands over to the calculator without a second start.
+    await c.send("Page.navigate", { url: `${BASE}/?notrack=0` });
+    if (!(await until(`typeof window.gtag === "function"`))) throw new Error("GA not loaded on homepage");
+    await pickAddress();
+    await click(/That.s my roof/);
+    if (!(await until(`location.pathname === "/calculator"`))) throw new Error("calculator not reached from homepage box");
+    await click(/Roof Restoration/);
+    await click(/^Continue/);
+    const box = await events();
+    noPersonalData(box);
+    const boxNames = box.map(([n, p]) => `${n === "calculator_step" ? `step:${p.step_name}` : n}/${p.calculator}`);
+    const wantBox = ["calculator_start/homepage_box", "step:address/homepage_box", "step:jobType/full"];
+    if (JSON.stringify(boxNames) !== JSON.stringify(wantBox)) problems.push(`homepage box events ${JSON.stringify(boxNames)}, expected ${JSON.stringify(wantBox)}`);
+    summary += `; homepage box: ${boxNames.join(", ")}`;
+  } catch (err) {
+    problems.push(err.message);
+  } finally {
+    // Switch tracking back off for the rest of the run.
+    await c.send("Page.navigate", { url: `${BASE}/?notrack=1` });
+    await sleep(1500);
+    await c.send("Page.navigate", { url: "about:blank" });
+    await sleep(300);
+    await c.send("Fetch.disable");
+    offFetch();
+    off();
+  }
+  const ok = !problems.length && !errors.length;
+  console.log(
+    `${ok ? "PASS" : "FAIL"}  GA funnel events (GA blocked locally): ${summary}` +
+      (problems.length ? ` — ${problems.join("; ")}` : "") +
+      (errors.length ? `, JS errors: ${errors.join(" | ")}` : "")
+  );
+  return ok;
+}
+
 // ── Satellite roof-size suggestion ──────────────────────────────────────
 const SOLAR_PICK = { id: "s1", address: "287 Diagonal Road, Oaklands Park SA 5046", suburb: "Oaklands Park", lat: -35.0136, lon: 138.5434 };
 
@@ -745,8 +890,13 @@ try {
   const c = await cdp(await waitForDebugger());
   await c.send("Page.enable");
   await c.send("Runtime.enable");
+  // Smoke runs never count as visits: no GA script, no events.
+  await c.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `try { if (!/[?&]notrack=0/.test(location.search)) localStorage.setItem("ar_notrack", "1"); } catch (e) {}`,
+  });
   console.log(`Checking ${BASE}/get-my-estimate${SUBMIT ? " (render + end-to-end submit, test mode)" : ""}`);
   if (!(await wrongTokenCheck())) allOk = false;
+  if (!(await gaOffCheck(c))) allOk = false;
   const api = await addressApiCheck();
   if (api === "broken") allOk = false;
   for (const path of ["/calculator", "/"]) {
@@ -757,6 +907,7 @@ try {
   console.log(`INFO  satellite view: ${[...mapKinds].join(", ") || "not seen"}`);
   if (!(await calculatorCheck(c))) allOk = false;
   if (!(await roofEstimateRouteCheck())) allOk = false;
+  if (!(await gaFunnelCheck(c))) allOk = false;
   for (const variant of ["use", "ignore", "none", "street"]) {
     if (!(await solarCheck(c, variant))) allOk = false;
   }

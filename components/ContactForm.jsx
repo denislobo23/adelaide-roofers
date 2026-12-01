@@ -14,7 +14,7 @@
 // a lead had happened).
 
 import { useState } from "react";
-import { sendGAEvent } from "@next/third-parties/google";
+import { track } from "@/lib/analytics";
 
 export default function ContactForm() {
   const [form, setForm] = useState({ name: "", phone: "", email: "", suburb: "", message: "", consent: false });
@@ -37,9 +37,7 @@ export default function ContactForm() {
       });
       const data = await res.json();
       if (data.success) {
-        sendGAEvent("event", "generate_lead", {
-          lead_source: "contact_form",
-        });
+        track("generate_lead", { lead_source: "contact_form" });
       }
       setStatus(data.success ? "sent" : "error");
     } catch (err) {

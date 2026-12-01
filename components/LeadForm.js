@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { site } from "@/data/config";
+import { track } from "@/lib/analytics";
 
 export default function LeadForm({ suburbName }) {
   const [status, setStatus] = useState("idle"); // idle | sending | done | error
@@ -28,6 +29,7 @@ export default function LeadForm({ suburbName }) {
       });
       const data = await res.json().catch(() => ({}));
       if (!data.success) throw new Error(data.reason || `HTTP ${res.status}`);
+      track("generate_lead", { lead_source: "region_form" });
       setStatus("done");
       setForm({ name: "", email: "", phone: "", suburb: suburbName || "", message: "" });
     } catch (err) {

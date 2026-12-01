@@ -20,9 +20,9 @@
 //
 // Pricing lives in lib/pricing.js (shared with /api/send-estimate).
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { sendGAEvent } from "@next/third-parties/google";
+import { track } from "@/lib/analytics";
 import { estimateCost } from "@/lib/pricing";
 import { PHONE_DISPLAY, PHONE_HREF } from "@/lib/siteConfig";
 
@@ -51,6 +51,15 @@ export default function GetMyEstimatePage() {
 
   const update = (field, value) => setForm((f) => ({ ...f, [field]: value }));
 
+  // The name/mobile step (the "gate" before the price is revealed) is shown.
+  const gateTracked = useRef(false);
+  useEffect(() => {
+    if (answers && status === "form" && !gateTracked.current) {
+      gateTracked.current = true;
+      track("estimate_gate_view", { job_type: answers.jobType || "unknown" });
+    }
+  }, [answers, status]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.mobile.trim() || !form.timeframe) {
@@ -75,9 +84,7 @@ export default function GetMyEstimatePage() {
       const data = await res.json();
 
       if (data.success || data.leadSaved) {
-        sendGAEvent("event", "generate_lead", {
-          lead_source: "roof_calculator",
-        });
+        track("generate_lead", { lead_source: "roof_calculator", job_type: answers?.jobType || "unknown" });
         setRefNumber(data.refNumber || null);
       }
       if (data.success) {
