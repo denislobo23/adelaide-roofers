@@ -1,189 +1,144 @@
 // components/pdf/EstimatePDF.jsx
 //
-// The actual PDF document template, built with @react-pdf/renderer.
-// Requires: npm install @react-pdf/renderer
+// The estimate PDF, built with @react-pdf/renderer (server-side, inside
+// /api/send-estimate). One A4 page for every job type: body text is 9 pt or
+// larger. Assumptions, "included" and "not included" sit in the left
+// column, beside the cost split, to fit.
 //
-// This is a SERVER-SIDE component (used inside an API route, not rendered
-// in the browser). It receives the calculator answers, the estimate range,
-// the customer's details, and the pre-computed breakdown, and lays them
-// out as a one-page PDF.
+// It shows the customer's own answers only. Never any Google Solar figure
+// (pitch etc.): those may not be kept past 30 days.
 
-import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
+import { Document, Page, Text, View, StyleSheet, Font } from "@react-pdf/renderer";
 import { RANGE_LABEL, ASBESTOS_RESTORE_MESSAGE, SLATE_PAINT_MESSAGE } from "@/lib/pricing";
-import { GUIDE_NOTICE, GUIDE_NOTICE_SHORT, ASSUMPTIONS_TITLE, ASSUMPTIONS_NOTE } from "@/lib/guideNotice";
+import {
+  GUIDE_NOTICE_HEADLINE,
+  GUIDE_NOTICE_BODY,
+  GUIDE_NOTICE_SHORT,
+  ASSUMPTIONS_TITLE,
+  ASSUMPTIONS_NOTE,
+  REFERRAL_LINE,
+  BREAKDOWN_TITLE,
+  NEXT_STEPS_TITLE,
+  NEXT_STEPS,
+} from "@/lib/guideNotice";
+import { answersSentence } from "@/lib/estimateBreakdown";
 import { PHONE_DISPLAY } from "@/lib/siteConfig";
+
+// Wrap whole words; no "val-leys" style hyphenation.
+Font.registerHyphenationCallback((word) => [word]);
+
+const INK = "#2A2724";
+const MUTED = "#6B6259";
+const BODY = "#4A4540";
+const CLAY = "#C05621";
+const RULE = "#EDE7DE";
 
 const styles = StyleSheet.create({
   page: {
-    padding: 40,
-    fontSize: 10,
+    paddingTop: 22,
+    paddingHorizontal: 36,
+    paddingBottom: 44,
+    fontSize: 9.5,
     fontFamily: "Helvetica",
-    color: "#2A2724",
+    color: INK,
   },
   headerRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 24,
-    borderBottom: "2px solid #C05621",
-    paddingBottom: 14,
+    alignItems: "flex-end",
+    borderBottom: `2px solid ${CLAY}`,
+    paddingBottom: 6,
   },
-  brand: {
-    fontSize: 18,
-    fontWeight: 700,
-  },
-  brandSub: {
-    fontSize: 9,
-    color: "#6B6259",
-    marginTop: 2,
-  },
-  refBlock: {
-    textAlign: "right",
-  },
-  refText: {
-    fontSize: 9,
-    color: "#6B6259",
-  },
+  brand: { fontSize: 16, fontFamily: "Helvetica-Bold" },
+  brandSub: { fontSize: 9, color: MUTED, marginTop: 1 },
+  refText: { fontSize: 9, color: MUTED, textAlign: "right" },
+  referral: { fontSize: 9, color: BODY, marginTop: 4, marginBottom: 4 },
   sectionTitle: {
-    fontSize: 11,
-    fontWeight: 700,
-    marginTop: 18,
-    marginBottom: 8,
-    color: "#C05621",
+    fontSize: 10,
+    fontFamily: "Helvetica-Bold",
+    color: CLAY,
     textTransform: "uppercase",
-    letterSpacing: 0.5,
+    letterSpacing: 0.4,
+    marginTop: 7,
+    marginBottom: 3,
   },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingVertical: 4,
-    borderBottom: "1px solid #EDE7DE",
+    paddingVertical: 1.4,
+    borderBottom: `1px solid ${RULE}`,
   },
-  rowLabel: {
-    color: "#6B6259",
+  rowLabel: { fontSize: 9, color: MUTED, flexShrink: 1, paddingRight: 6 },
+  rowValue: { fontSize: 9, fontFamily: "Helvetica-Bold", textAlign: "right", maxWidth: "62%", flexShrink: 1 },
+  itemLabel: { fontSize: 9, color: MUTED, paddingLeft: 7, flexShrink: 1, paddingRight: 6 },
+  groupTitle: { fontSize: 9, fontFamily: "Helvetica-Bold", color: INK, marginTop: 4, marginBottom: 1 },
+  totalRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingTop: 3,
+    marginTop: 2,
+    borderTop: `1.5px solid ${INK}`,
   },
-  rowValue: {
-    fontWeight: 700,
-  },
+  totalText: { fontSize: 9.5, fontFamily: "Helvetica-Bold" },
   headlineBox: {
-    backgroundColor: "#2A2724",
-    padding: 18,
+    backgroundColor: INK,
+    paddingVertical: 6,
     borderRadius: 6,
     alignItems: "center",
-    marginVertical: 16,
+    marginTop: 6,
   },
-  headlineLabel: {
-    fontSize: 9,
-    color: "#B8AFA4",
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-  },
-  headlineValue: {
-    fontSize: 22,
-    fontWeight: 700,
-    color: "#E9945F",
-    marginTop: 4,
-  },
-  bulletRow: {
-    flexDirection: "row",
-    marginBottom: 3,
-  },
-  bulletDot: {
-    width: 10,
-    color: "#C05621",
-  },
-  bulletText: {
-    flex: 1,
-    color: "#4A4540",
-  },
-  disclaimer: {
-    fontSize: 8.5,
-    color: "#8A8078",
-    marginTop: 16,
-    lineHeight: 1.5,
-  },
-  howToUseText: {
-    fontSize: 9.5,
-    color: "#4A4540",
-    lineHeight: 1.55,
-    marginBottom: 6,
-  },
-  // Big "guide price only" notice, directly under the price range.
+  headlineLabel: { fontSize: 9, color: "#B8AFA4", textTransform: "uppercase", letterSpacing: 0.8 },
+  headlineValue: { fontSize: 22, fontFamily: "Helvetica-Bold", color: "#E9945F", marginTop: 2 },
+  // "GUIDE PRICE ONLY": a large headline, the rest in bold underneath.
   guideNotice: {
     borderWidth: 2.5,
     borderStyle: "solid",
-    borderColor: "#2A2724",
+    borderColor: INK,
     backgroundColor: "#FFF1B8",
     borderRadius: 6,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    marginTop: -4,
-    marginBottom: 6,
+    paddingVertical: 5,
+    paddingHorizontal: 14,
+    marginTop: 5,
+    alignItems: "center",
   },
-  guideNoticeText: {
-    fontSize: 12.5,
-    fontFamily: "Helvetica-Bold",
-    color: "#1A1816",
-    textAlign: "center",
-    lineHeight: 1.4,
-  },
+  guideNoticeHeadline: { fontSize: 22, fontFamily: "Helvetica-Bold", color: "#1A1816", letterSpacing: 0.5 },
+  guideNoticeBody: { fontSize: 10.5, fontFamily: "Helvetica-Bold", color: "#1A1816", textAlign: "center", lineHeight: 1.3, marginTop: 2 },
+  redirect: { fontSize: 9, color: BODY, marginTop: 5 },
+  columns: { flexDirection: "row", marginTop: 2 },
+  colLeft: { width: "46%", paddingRight: 10 },
+  colRight: { width: "54%", paddingLeft: 10 },
   assumptionsBox: {
     borderWidth: 1.5,
     borderStyle: "solid",
     borderColor: "#C9BFB3",
     borderRadius: 6,
-    paddingHorizontal: 14,
-    paddingTop: 10,
-    paddingBottom: 6,
-    marginTop: 18,
+    paddingHorizontal: 10,
+    paddingTop: 6,
+    paddingBottom: 4,
+    marginTop: 7,
   },
-  assumptionsTitle: {
-    fontSize: 11,
-    fontFamily: "Helvetica-Bold",
-    color: "#C2512A",
-    textTransform: "uppercase",
-    letterSpacing: 1,
-  },
-  assumptionsNote: {
-    fontSize: 9.5,
-    fontFamily: "Helvetica-Bold",
-    color: "#2A2724",
-    marginTop: 3,
-    marginBottom: 4,
-  },
-  closingNotice: {
-    fontSize: 11,
-    fontFamily: "Helvetica-Bold",
-    color: "#1A1816",
-    textAlign: "center",
-    marginTop: 14,
-  },
+  assumptionsTitle: { fontSize: 10, fontFamily: "Helvetica-Bold", color: "#C2512A", textTransform: "uppercase", letterSpacing: 0.8 },
+  assumptionsNote: { fontSize: 9, fontFamily: "Helvetica-Bold", color: INK, marginTop: 2, marginBottom: 3, lineHeight: 1.25 },
+  bulletRow: { flexDirection: "row", marginBottom: 1.5 },
+  bulletDot: { width: 9, fontSize: 9, color: CLAY },
+  bulletText: { flex: 1, fontSize: 9, color: BODY, lineHeight: 1.25 },
+  howToUseText: { fontSize: 9.5, color: BODY, lineHeight: 1.35 },
+  nextText: { fontSize: 9.5, color: BODY, lineHeight: 1.35 },
+  // Phone box: unchanged from before this layout (padding, sizes, wording).
+  ctaBox: { marginTop: 6, padding: 14, backgroundColor: "#F7F4EF", borderRadius: 6 },
+  ctaText: { fontSize: 10, color: INK },
+  ctaPhone: { fontSize: 13, fontFamily: "Helvetica-Bold", color: CLAY, marginTop: 4 },
+  closingNotice: { fontSize: 11, fontFamily: "Helvetica-Bold", color: "#1A1816", textAlign: "center", marginTop: 6 },
   footer: {
     position: "absolute",
-    bottom: 30,
-    left: 40,
-    right: 40,
-    borderTop: "1px solid #EDE7DE",
-    paddingTop: 10,
+    bottom: 18,
+    left: 36,
+    right: 36,
+    borderTop: `1px solid ${RULE}`,
+    paddingTop: 6,
     fontSize: 8,
     color: "#8A8078",
     textAlign: "center",
-  },
-  ctaBox: {
-    marginTop: 16,
-    padding: 14,
-    backgroundColor: "#F7F4EF",
-    borderRadius: 6,
-  },
-  ctaText: {
-    fontSize: 10,
-    color: "#2A2724",
-  },
-  ctaPhone: {
-    fontSize: 13,
-    fontWeight: 700,
-    color: "#C05621",
-    marginTop: 4,
   },
 });
 
@@ -191,15 +146,32 @@ function formatCurrency(n) {
   return `$${Math.round(n).toLocaleString()}`;
 }
 
-export default function EstimatePDF({ customer, answers, estimate, breakdown, refNumber }) {
-  const dateStr = new Date().toLocaleDateString("en-AU", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+const Row = ({ label, value, item }) => (
+  <View style={styles.row}>
+    <Text style={item ? styles.itemLabel : styles.rowLabel}>{label}</Text>
+    <Text style={styles.rowValue}>{value}</Text>
+  </View>
+);
 
-  // Material-aware (metal vs tile) — see lib/estimateBreakdown.js.
+const Bullets = ({ items }) =>
+  items.map((item) => (
+    <View style={styles.bulletRow} key={item}>
+      <Text style={styles.bulletDot}>•</Text>
+      <Text style={styles.bulletText}>{item}</Text>
+    </View>
+  ));
+
+export default function EstimatePDF({ customer, answers, estimate, breakdown, refNumber }) {
+  const dateStr = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
   const included = breakdown.includedItems || [];
+  const notIncluded = breakdown.notIncludedItems || [];
+  const groups = breakdown.isSimpleJob
+    ? []
+    : [
+        { title: "Materials", total: breakdown.materialsTotal, items: breakdown.materialLineItems },
+        { title: "Labour", total: breakdown.labourTotal, items: breakdown.labourLineItems },
+        { title: "Supporting items", total: breakdown.wasteTotal, items: breakdown.supportingLineItems },
+      ].filter((g) => g.items.length > 0);
 
   return (
     <Document>
@@ -210,26 +182,17 @@ export default function EstimatePDF({ customer, answers, estimate, breakdown, re
             <Text style={styles.brand}>Adelaide Roofers</Text>
             <Text style={styles.brandSub}>Your Roof Estimate</Text>
           </View>
-          <View style={styles.refBlock}>
+          <View>
             <Text style={styles.refText}>Ref: {refNumber}</Text>
             <Text style={styles.refText}>{dateStr}</Text>
           </View>
         </View>
+        <Text style={styles.referral}>{REFERRAL_LINE}</Text>
 
         {/* Customer & property */}
-        <Text style={styles.sectionTitle} minPresenceAhead={60}>Prepared For</Text>
-        <View style={styles.row}>
-          <Text style={styles.rowLabel}>Name</Text>
-          <Text style={styles.rowValue}>{customer.name}</Text>
-        </View>
-        <View style={styles.row}>
-          <Text style={styles.rowLabel}>Property address</Text>
-          <Text style={styles.rowValue}>{answers.address}</Text>
-        </View>
-        <View style={styles.row}>
-          <Text style={styles.rowLabel}>Job requested</Text>
-          <Text style={styles.rowValue}>{breakdown.jobTypeLabel}</Text>
-        </View>
+        <Row label="Prepared for" value={customer.name} />
+        <Row label="Property address" value={answers.address} />
+        <Row label="Job requested" value={breakdown.jobTypeLabel} />
 
         {/* Headline estimate */}
         <View style={styles.headlineBox}>
@@ -239,129 +202,84 @@ export default function EstimatePDF({ customer, answers, estimate, breakdown, re
           </Text>
         </View>
 
-        {/* Guide price notice — impossible to miss, directly under the range */}
+        {/* Guide price notice, directly under the range */}
         <View style={styles.guideNotice} wrap={false}>
-          <Text style={styles.guideNoticeText}>{GUIDE_NOTICE}</Text>
+          <Text style={styles.guideNoticeHeadline}>{GUIDE_NOTICE_HEADLINE}</Text>
+          <Text style={styles.guideNoticeBody}>{GUIDE_NOTICE_BODY}</Text>
         </View>
 
-        {answers.asbestosRedirect && (
-          <Text style={styles.howToUseText}>{ASBESTOS_RESTORE_MESSAGE}</Text>
-        )}
-        {answers.slateRedirect && (
-          <Text style={styles.howToUseText}>{SLATE_PAINT_MESSAGE}</Text>
-        )}
+        {answers.asbestosRedirect && <Text style={styles.redirect}>{ASBESTOS_RESTORE_MESSAGE}</Text>}
+        {answers.slateRedirect && <Text style={styles.redirect}>{SLATE_PAINT_MESSAGE}</Text>}
 
-        {/* Assumptions: the customer's own answers only. Never any Google
-            Solar figure (pitch etc.): those may not be kept past 30 days. */}
-        <View style={styles.assumptionsBox} wrap={false}>
-          <Text style={styles.assumptionsTitle}>{ASSUMPTIONS_TITLE}</Text>
-          <Text style={styles.assumptionsNote}>{ASSUMPTIONS_NOTE}</Text>
-          {breakdown.detailRows.map((row) => (
-            <View style={styles.row} key={row.label}>
-              <Text style={styles.rowLabel}>{row.label}</Text>
-              <Text style={styles.rowValue}>{row.value}</Text>
+        {/* Left: assumptions, then included / not included. Right: the cost split. */}
+        <View style={styles.columns}>
+          <View style={styles.colLeft}>
+            <View style={styles.assumptionsBox} wrap={false}>
+              <Text style={styles.assumptionsTitle}>{ASSUMPTIONS_TITLE}</Text>
+              <Text style={styles.assumptionsNote}>{ASSUMPTIONS_NOTE}</Text>
+              {breakdown.detailRows.map((row) => (
+                <Row key={row.label} label={row.label} value={row.value} />
+              ))}
             </View>
-          ))}
-        </View>
-
-        {/* Cost breakdown */}
-        <Text style={styles.sectionTitle} minPresenceAhead={60}>Estimated Cost Breakdown</Text>
-
-        {breakdown.isSimpleJob ? (
-          <>
-            <View style={styles.row}>
-              <Text style={styles.rowLabel}>Materials</Text>
-              <Text style={styles.rowValue}>{formatCurrency(breakdown.materialsTotal)}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.rowLabel}>Labour</Text>
-              <Text style={styles.rowValue}>{formatCurrency(breakdown.labourTotal)}</Text>
-            </View>
-          </>
-        ) : (
-          <>
-            <Text style={{ ...styles.rowLabel, marginTop: 4, marginBottom: 2, fontWeight: 700, color: "#2A2724" }}>
-              Materials — {formatCurrency(breakdown.materialsTotal)}
-            </Text>
-            {breakdown.materialLineItems.map((item) => (
-              <View style={styles.row} key={item.label}>
-                <Text style={styles.rowLabel}>  {item.label}</Text>
-                <Text style={styles.rowValue}>{formatCurrency(item.cost)}</Text>
-              </View>
-            ))}
-
-            <Text style={{ ...styles.rowLabel, marginTop: 8, marginBottom: 2, fontWeight: 700, color: "#2A2724" }}>
-              Labour — {formatCurrency(breakdown.labourTotal)}
-            </Text>
-            {breakdown.labourLineItems.map((item) => (
-              <View style={styles.row} key={item.label}>
-                <Text style={styles.rowLabel}>  {item.label}</Text>
-                <Text style={styles.rowValue}>{formatCurrency(item.cost)}</Text>
-              </View>
-            ))}
-
-            {breakdown.supportingLineItems.length > 0 && (
+            {included.length > 0 && (
               <>
-                <Text style={{ ...styles.rowLabel, marginTop: 8, marginBottom: 2, fontWeight: 700, color: "#2A2724" }}>
-                  Supporting Items
-                </Text>
-                {breakdown.supportingLineItems.map((item) => (
-                  <View style={styles.row} key={item.label}>
-                    <Text style={styles.rowLabel}>  {item.label}</Text>
-                    <Text style={styles.rowValue}>{formatCurrency(item.cost)}</Text>
-                  </View>
-                ))}
+                <Text style={styles.sectionTitle}>What&apos;s typically included</Text>
+                <Bullets items={included} />
               </>
             )}
-          </>
-        )}
+            <Text style={styles.sectionTitle}>Not included</Text>
+            <Bullets items={notIncluded} />
+          </View>
+          <View style={styles.colRight}>
+            <Text style={styles.sectionTitle}>{BREAKDOWN_TITLE}</Text>
+            {breakdown.isSimpleJob ? (
+              <>
+                <Row label="Materials" value={formatCurrency(breakdown.materialsTotal)} />
+                <Row label="Labour" value={formatCurrency(breakdown.labourTotal)} />
+              </>
+            ) : (
+              groups.map((g) => (
+                <View key={g.title}>
+                  <Text style={styles.groupTitle}>
+                    {g.title}: {formatCurrency(g.total)}
+                  </Text>
+                  {g.items.map((item) => (
+                    <Row key={item.label} item label={item.label} value={formatCurrency(item.cost)} />
+                  ))}
+                </View>
+              ))
+            )}
+            <View style={styles.totalRow}>
+              <Text style={styles.totalText}>Total (midpoint of the range)</Text>
+              <Text style={styles.totalText}>{formatCurrency(breakdown.midpoint)}</Text>
+            </View>
+          </View>
+        </View>
 
-        {/* What's included */}
-        {included.length > 0 && (
-          <>
-            <Text style={styles.sectionTitle} minPresenceAhead={60}>What&apos;s Typically Included</Text>
-            {included.map((item) => (
-              <View style={styles.bulletRow} key={item}>
-                <Text style={styles.bulletDot}>•</Text>
-                <Text style={styles.bulletText}>{item}</Text>
-              </View>
-            ))}
-          </>
-        )}
-
-        {/* How To Use This Estimate */}
-        <Text style={styles.sectionTitle} minPresenceAhead={60}>How To Use This Estimate</Text>
+        {/* How to use this estimate */}
+        <Text style={styles.sectionTitle}>How to use this estimate</Text>
         <Text style={styles.howToUseText}>
-          This figure is based entirely on what you told us about your roof — the size, the
-          material, the shape, and the job you need done. It&apos;s a genuine, calculated
-          estimate, not a random guess.
-        </Text>
-        <Text style={styles.howToUseText}>
-          That said, nothing replaces the trained eye of a professional roofer standing on your
-          actual roof. They may spot things a homeowner wouldn&apos;t think to mention — hidden
-          damage, access issues, or a detail that changes the scope of the job — and their final
-          quote will reflect what they actually find in person.
-        </Text>
-        <Text style={styles.howToUseText}>
-          Use this estimate as a solid starting point for your budget and your conversation with
-          a roofer, not as a fixed price.
+          {answersSentence(answers)} A roofer will check the roof in person and may find things that change the
+          job, such as hidden damage or difficult access. Use it as a starting point for your budget and your
+          conversation with the roofer, not as a fixed price.
         </Text>
 
-        {/* CTA */}
-        <View style={styles.ctaBox}>
-          <Text style={styles.ctaText}>
-            Ready to move forward, or want to talk it through first?
-          </Text>
+        {/* What happens next, then the phone box (as it has always been) */}
+        <View wrap={false}>
+          <Text style={styles.sectionTitle}>{NEXT_STEPS_TITLE}</Text>
+          <Text style={styles.nextText}>{NEXT_STEPS}</Text>
+        </View>
+        <View style={styles.ctaBox} wrap={false}>
+          <Text style={styles.ctaText}>Ready to move forward, or want to talk it through first?</Text>
           <Text style={styles.ctaPhone}>{PHONE_DISPLAY}</Text>
         </View>
 
-        {/* Repeated at the end, so it's on the last page too */}
         <Text style={styles.closingNotice} wrap={false}>
           {GUIDE_NOTICE_SHORT}
         </Text>
 
         {/* Footer */}
-        <Text style={styles.footer}>
+        <Text style={styles.footer} fixed>
           Adelaide Roofers — adelaideroofers.com.au — Operated by NETLOCAL CONSULTING PTY LTD
           (ABN 69 607 380 638) trading as Roofing Digital
         </Text>

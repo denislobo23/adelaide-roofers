@@ -9,13 +9,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { estimateCost, liveRange, MAX_RANGE_RATIO, normaliseAnswers } from "../lib/pricing.js";
-import { buildEstimateBreakdown, allocate } from "../lib/estimateBreakdown.js";
+import { buildEstimateBreakdown, allocate, answersSentence } from "../lib/estimateBreakdown.js";
 import { formatNominatimAddress, suburbFromAddress, looksLikeAddress, tidyAddress, withTypedNumber } from "../lib/formatAddress.js";
 import { parseResults } from "../lib/nominatim.js";
 import { rankSuggestions } from "../lib/rankSuggestions.js";
 import { roofFromInsights, shapeFromSegments, distanceM, roofDetails } from "../lib/roofFromSolar.js";
 import { makeSolarCache } from "../lib/solarCache.js";
-import { GUIDE_NOTICE, GUIDE_NOTICE_SMS, customerSmsText, smsSegments } from "../lib/guideNotice.js";
+import { GUIDE_NOTICE, GUIDE_NOTICE_HEADLINE, GUIDE_NOTICE_BODY, GUIDE_NOTICE_SMS, NEXT_STEPS, customerSmsText, smsSegments } from "../lib/guideNotice.js";
 import { takeSolarCall, dailyLimit } from "../lib/solarBudget.js";
 import { solarEnabled } from "../lib/solar.js";
 import { satelliteEmbedSrc, areaMapEmbedSrc } from "../lib/satelliteEmbed.js";
@@ -607,21 +607,86 @@ test("guide-price change: prices and breakdown totals are exactly as before (gol
 
 test("guide-price notice: SMS line, wording and length", async () => {
   const sms = customerSmsText({ firstName: "Sam", address: "1 Example Street, Marion SA 5043", shortUrl: "https://adelaideroofers.com.au/e/AR-20261201-1234", phone: "08 7110 5092" });
-  assert.ok(sms.includes("Guide price only - a roofer confirms the price after inspecting your roof."));
+  assert.ok(sms.includes("Guide price only. A roofer confirms the price after inspecting your roof."));
   assert.ok(sms.startsWith("Hi Sam, here's your Adelaide Roofers estimate for 1 Example Street, Marion SA 5043: https://adelaideroofers.com.au/e/AR-20261201-1234 "));
   assert.ok(sms.endsWith("Questions? Call 08 7110 5092."));
-  assert.deepEqual(smsSegments(sms), { encoding: "GSM-7", length: 238, segments: 2 });
+  // 3 Dec 2026 wording: one character shorter than before (238), still 2 parts.
+  assert.deepEqual(smsSegments(sms), { encoding: "GSM-7", length: 237, segments: 2 });
   assert.equal(smsSegments("x".repeat(160)).segments, 1);
   assert.equal(smsSegments("x".repeat(161)).segments, 2);
   assert.equal(smsSegments("€".repeat(80)).segments, 1); // € counts double in GSM-7
   assert.equal(smsSegments("Hi 😀").encoding, "UCS-2");
   assert.equal(GUIDE_NOTICE, "GUIDE PRICE ONLY. A ROOFER MUST INSPECT YOUR ROOF AND CONFIRM THE PRICE BEFORE ANY WORK IS BOOKED. THE FINAL PRICE MAY BE HIGHER OR LOWER.");
-  assert.equal(GUIDE_NOTICE_SMS, "Guide price only - a roofer confirms the price after inspecting your roof.");
+  assert.equal(GUIDE_NOTICE_SMS, "Guide price only. A roofer confirms the price after inspecting your roof.");
+  assert.equal(GUIDE_NOTICE_HEADLINE + ". " + GUIDE_NOTICE_BODY.toUpperCase(), GUIDE_NOTICE, "PDF headline + body say the same as the panel notice");
   // The PDF uses the shared wording and never any Solar figure.
   const fs = await import("node:fs");
   const pdf = fs.readFileSync(new URL("../components/pdf/EstimatePDF.jsx", import.meta.url), "utf8");
-  for (const name of ["GUIDE_NOTICE}", "GUIDE_NOTICE_SHORT}", "ASSUMPTIONS_TITLE}", "ASSUMPTIONS_NOTE}"]) assert.ok(pdf.includes(name), name);
+  for (const name of ["GUIDE_NOTICE_HEADLINE}", "GUIDE_NOTICE_BODY}", "GUIDE_NOTICE_SHORT}", "ASSUMPTIONS_TITLE}", "ASSUMPTIONS_NOTE}", "REFERRAL_LINE}", "BREAKDOWN_TITLE}", "NEXT_STEPS}", "PHONE_DISPLAY}"]) assert.ok(pdf.includes(name), name);
+  assert.ok(!pdf.includes("genuine, calculated"), "old 'not a random guess' line removed");
   assert.ok(!/pitch|segment|groundArea|imagery|roofSizeFromSatellite/i.test(pdf.replace(/\/\/.*|\{\/\*[\s\S]*?\*\/\}/g, "")), "Solar figure in the PDF");
+});
+
+// Golden values captured on 3 Dec 2026, BEFORE the one-page PDF change:
+// [low, high, midpoint, materials, labour, waste, every line item].
+const PDF_CHANGE_CASES = {
+    restoration: { jobType: "restoration", roofSizeM2: 210, storeys: "single", material: "concreteTile", complexity: "hip" },
+    replacement: { jobType: "replacement", roofSizeM2: 220, storeys: "double", currentMaterial: "concreteTile", desiredMaterial: "colorbond", complexity: "gable" },
+    painting: { jobType: "painting", roofSizeM2: 150, storeys: "single", material: "colorbond", complexity: "flat" },
+    repairs: { jobType: "repairs", storeys: "single", material: "concreteTile", repairAreas: "few" },
+    leak: { jobType: "leak", storeys: "single", material: "concreteTile", leakDuration: "few_weeks" },
+    gutters: { jobType: "gutters", storeys: "single", gutterLengthM: 40 },
+    asbestosDouble: { jobType: "replacement", roofSizeM2: 180, storeys: "double", currentMaterial: "asbestos", desiredMaterial: "colorbond", complexity: "hip" },
+  };
+const PDF_CHANGE_GOLDEN = {
+    restoration: [4700, 8400, 6550, 2620, 3140, 790, [790, 790, 390, 650, 790, 470, 1100, 780, 320, 470]],
+    replacement: [24800, 39600, 32200, 12880, 12880, 6440, [5800, 1930, 1930, 1290, 1930, 3860, 5800, 1930, 1290, 2580, 3860]],
+    painting: [2600, 3800, 3200, 1280, 1540, 380, [190, 380, 710, 540, 310, 690, 380]],
+    repairs: [1000, 1400, 1200, 420, 780, 0, []],
+    leak: [600, 800, 700, 250, 450, 0, []],
+    gutters: [2200, 2900, 2550, 1020, 1220, 310, [610, 260, 150, 370, 850, 310]],
+    asbestosDouble: [28000, 44800, 36400, 14560, 14560, 7280, [6550, 2190, 2180, 1460, 2180, 4370, 6550, 2180, 1460, 2910, 4370]],
+};
+
+test("one-page PDF change: prices and every breakdown figure unchanged, totals add up to the midpoint", () => {
+  for (const [name, a] of Object.entries(PDF_CHANGE_CASES)) {
+    const e = estimateCost(a);
+    const b = buildEstimateBreakdown({ answers: a, estimate: e });
+    const items = [...b.materialLineItems, ...b.labourLineItems, ...b.supportingLineItems].map((i) => i.cost);
+    assert.deepEqual([e.low, e.high, b.midpoint, b.materialsTotal, b.labourTotal, b.wasteTotal, items], PDF_CHANGE_GOLDEN[name], name);
+    assert.equal(b.materialsTotal + b.labourTotal + b.wasteTotal, b.midpoint, `${name}: buckets add to the midpoint`);
+    if (items.length) assert.equal(items.reduce((x, y) => x + y, 0), b.midpoint, `${name}: line items add to the midpoint`);
+  }
+});
+
+test("one-page PDF change: answers sentence, leak label, not-included list, no Solar figure", () => {
+  const sentence = (a) => answersSentence(a);
+  assert.equal(sentence(PDF_CHANGE_CASES.leak), "This estimate uses your answers: a single-storey concrete tile roof with a leak that's been going for a few weeks.");
+  assert.equal(sentence(PDF_CHANGE_CASES.restoration), "This estimate uses your answers: a 210 m², single-storey concrete tile roof with a hip shape.");
+  assert.equal(sentence(PDF_CHANGE_CASES.replacement), "This estimate uses your answers: a 220 m², double-storey gable roof, now concrete tile, replaced with Colorbond.");
+  assert.equal(sentence(PDF_CHANGE_CASES.repairs), "This estimate uses your answers: a single-storey concrete tile roof with a few areas (2–3) needing repair.");
+  assert.equal(sentence(PDF_CHANGE_CASES.gutters), "This estimate uses your answers: about 40 m of guttering (downpipes included) on a single-storey home.");
+  assert.equal(sentence(PDF_CHANGE_CASES.painting), "This estimate uses your answers: a 150 m², single-storey Colorbond roof with a flat or gently sloped shape.");
+  // Only the questions each job asked: no size or shape for leaks, repairs or gutters.
+  for (const k of ["leak", "repairs", "gutters"]) assert.doesNotMatch(sentence(PDF_CHANGE_CASES[k]), /m²|shape/, k);
+  // Asbestos restoration is priced (and described) as an asbestos replacement.
+  assert.match(sentence({ jobType: "restoration", roofSizeM2: 200, storeys: "single", material: "asbestos", complexity: "gable" }), /now asbestos cement \(fibro\), replaced with Colorbond/);
+  for (const [name, a] of Object.entries(PDF_CHANGE_CASES)) {
+    const b = buildEstimateBreakdown({ answers: a, estimate: estimateCost(a) });
+    const labels = b.detailRows.map((r) => r.label);
+    assert.equal(labels.includes("How long it's been leaking"), name === "leak", name);
+    assert.ok(!labels.includes("Duration"), name);
+    const asbestosIncluded = name === "asbestosDouble";
+    assert.equal(b.notIncludedItems.includes("Asbestos removal or testing"), !asbestosIncluded, name);
+    assert.ok(b.notIncludedItems.includes("Structural repairs or rotten timber found on inspection"), name);
+    assert.ok(b.notIncludedItems.includes("Scaffolding or special access beyond normal"), name);
+    // A Solar suggestion on the answers never reaches the PDF's text.
+    const solar = { ...a, roofSizeFromSatellite: true, satelliteRoofPitchDeg: 27.4 };
+    const text = JSON.stringify(buildEstimateBreakdown({ answers: solar, estimate: estimateCost(solar) })) + answersSentence(solar);
+    // ("fall/pitch" of a gutter is its slope, not a Solar figure.)
+    assert.doesNotMatch(text, /27\.4|°|satellite|solar/i, name);
+  }
+  assert.match(NEXT_STEPS, /^We'll call or text you within one business day/);
 });
 
 test("address box: direct Nominatim lookup (SA only) with the server route as fallback", async () => {

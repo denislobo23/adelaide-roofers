@@ -18,7 +18,7 @@ import { launchBrowser, sleep, typeAddress, ADDRESS_INPUT, SUGGESTION_LIST, butt
 import { STUB_PLACE } from "./stubs.mjs";
 import { pdfText, squash } from "./pdftext.mjs";
 import { GateFailure } from "./report.mjs";
-import { GUIDE_NOTICE, GUIDE_NOTICE_SHORT, GUIDE_NOTICE_SMS } from "../../lib/guideNotice.js";
+import { GUIDE_NOTICE, GUIDE_NOTICE_HEADLINE, GUIDE_NOTICE_BODY, GUIDE_NOTICE_SHORT, GUIDE_NOTICE_SMS, NEXT_STEPS } from "../../lib/guideNotice.js";
 
 export const JOBS = [
   { v: "restoration", label: "Roof Restoration", size: true },
@@ -191,7 +191,9 @@ export async function runJourney(browser, job, opts) {
       const pdf = getPdf(apiResponse.refNumber);
       if (!pdf) fail("the PDF was not uploaded", "Check the PDF upload in app/api/send-estimate/route.js.");
       const text = pdfText(pdf);
-      if (!text.includes(squash(GUIDE_NOTICE))) fail("the PDF does not contain the 'GUIDE PRICE ONLY' notice", "Check components/pdf/EstimatePDF.jsx.");
+      if (!text.includes(squash(GUIDE_NOTICE_HEADLINE)) || !text.includes(squash(GUIDE_NOTICE_BODY))) fail("the PDF does not contain the 'GUIDE PRICE ONLY' notice", "Check components/pdf/EstimatePDF.jsx.");
+      if (!text.includes(squash(NEXT_STEPS))) fail("the PDF does not contain the 'What happens next' text", "Check components/pdf/EstimatePDF.jsx.");
+      if (/satellite|solar|°/i.test(text)) fail("the PDF shows a Google Solar figure or wording", "Remove it: Solar figures may not be kept past 30 days (components/pdf/EstimatePDF.jsx).");
       if (!text.includes(squash(GUIDE_NOTICE_SHORT))) fail("the PDF does not contain the closing guide-price line", "Check components/pdf/EstimatePDF.jsx.");
     }
     if (jsErrors.length) fail(`JavaScript error on the page: ${jsErrors[0].slice(0, 160)}`, "Open the page in a browser with the console open.");
